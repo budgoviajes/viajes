@@ -405,7 +405,7 @@ export default function Home() {
           <header className="flex min-h-[136px] items-center justify-between gap-5 max-sm:min-h-[94px]">
             <div className="h-[106px] w-[300px] max-sm:h-[86px] max-sm:w-[230px]">
               <img
-                src="/budgo-logo-transparent.png"
+                src="/budgo-logo-hero-v2.png"
                 alt="Budgo"
                 className="h-[102px] w-[290px] object-contain object-left drop-shadow-[0_6px_15px_rgba(0,21,70,.32)] max-sm:h-[86px] max-sm:w-[230px]"
               />
