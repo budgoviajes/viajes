@@ -108,7 +108,7 @@
 
       .search {
         display: grid;
-        grid-template-columns: 1.12fr .95fr 1.42fr 1.08fr 158px;
+        grid-template-columns: 1.12fr .95fr 1.65fr 1.08fr 158px;
         gap: 6px;
         padding: 6px;
         border: 1px solid rgba(24, 196, 199, .75);
@@ -153,6 +153,10 @@
         font-weight: 800;
         color: var(--text);
       }
+
+      .budget-control { position: relative; margin-top: 5px; }
+      .budget-control input { margin-top: 0; padding-right: 28px; }
+      .budget-control .currency-symbol { position: absolute; right: 0; top: 0; color: var(--text); font-size: 16px; font-weight: 800; }
 
       .dates {
         display: grid;
@@ -639,17 +643,17 @@
       }
       .topbar { display: flex; min-height: 136px; justify-content: space-between; gap: 26px; }
       .brand-card {
-        width: 392px;
-        height: 128px;
+        width: 300px;
+        height: 106px;
         padding: 0;
       }
       .logo {
         display: block;
-        width: 390px;
-        height: 128px;
+        width: 290px;
+        height: 102px;
         object-fit: contain;
         object-position: left center;
-        filter: drop-shadow(0 0 2px rgba(255,255,255,.88)) drop-shadow(0 9px 18px rgba(0, 21, 70, .42));
+        filter: drop-shadow(0 6px 15px rgba(0, 21, 70, .32));
       }
       .main-nav { display: flex; align-items: center; gap: 26px; }
       .main-nav a { color: rgba(255,255,255,.92); font-size: 14px; font-weight: 800; }
@@ -666,9 +670,22 @@
       .idea-summary { min-height: 18px; margin: 7px auto 0; color: #d7fbff; font-size: 13px; font-weight: 700; }
       .search-shell { position: relative; z-index: 2; margin: -53px auto 0; }
       .search { padding: 8px; border-radius: 20px; box-shadow: 0 22px 54px rgba(10, 42, 76, .2); }
-      .field { min-height: 78px; border: 1px solid transparent; border-radius: 14px; }
+      .field { min-height: 112px; border: 1px solid transparent; border-radius: 14px; }
       .field:hover { background: white; border-color: #d7e5ee; }
       .search button { border-radius: 14px; }
+      .search .date-shortcut {
+        border: 1px solid #99dee1;
+        border-radius: 999px;
+        padding: 5px 9px;
+        background: #fff;
+        color: #173b5e;
+        font-size: 11px;
+        line-height: 1;
+        box-shadow: none;
+      }
+      .search .date-shortcut:hover { border-color: #18c4c7; background: #eafdfe; color: #0156a6; }
+      .search .date-shortcut.is-active { border-color: #18c4c7; background: #7be8e3; color: #073b63; }
+      .search .night-count { color: #0156a6; font-size: 12px; }
       .layout { grid-template-columns: 260px 1fr; margin-top: 38px; }
       .panel { border-radius: 16px; box-shadow: 0 12px 30px rgba(15, 55, 90, .08); }
       .results-head h2 { font-size: clamp(25px, 3vw, 36px); letter-spacing: -.03em; }
@@ -740,7 +757,7 @@
         <div class="wrap">
           <header class="topbar">
             <div class="brand-card">
-              <img class="logo" src="/budgo-logo-transparent.png" alt="Budgo" />
+              <img class="logo" src="/budgo-logo-hero-v2.png" alt="Budgo" />
             </div>
             <nav class="main-nav" aria-label="Navegación principal">
               <a href="#como-funciona">Cómo funciona</a>
@@ -778,7 +795,7 @@
           </label>
           <label class="field">
             <span>Presupuesto</span>
-            <input id="budget" type="number" min="0" step="50" value="0" />
+            <div class="budget-control"><input id="budget" type="number" min="0" step="50" value="0" /><b class="currency-symbol">€</b></div>
           </label>
           <label class="field">
             <span>Fechas del viaje</span>
@@ -1133,6 +1150,7 @@
         }
         const duration = nights();
         document.querySelector("#nightCount").textContent = duration > 0 ? duration + (duration === 1 ? " noche" : " noches") : "Elige las fechas";
+        document.querySelectorAll(".date-shortcut").forEach((button) => button.classList.toggle("is-active", Number(button.dataset.nights) === duration));
       }
 
       function setStayLength(length) {

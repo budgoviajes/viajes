@@ -94,7 +94,7 @@ function FieldShell({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex min-h-[76px] flex-col justify-center rounded-xl bg-slate-50 px-4 py-3 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-[#18C4C7]">
+    <label className="flex min-h-[112px] flex-col justify-center rounded-xl bg-slate-50 px-4 py-3 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-[#18C4C7]">
       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</span>
       {children}
     </label>
@@ -403,11 +403,11 @@ export default function Home() {
       <section className="relative min-h-[620px] overflow-hidden bg-cover bg-[center_58%] px-4 pb-28 pt-3 text-white sm:px-8 lg:px-12" style={{ backgroundImage: "linear-gradient(100deg, rgba(1, 48, 122, .78) 0%, rgba(2, 97, 181, .48) 53%, rgba(0, 95, 163, .15) 100%), url('/budgo-hero-mediterraneo.png')" }}>
         <div className="mx-auto max-w-7xl">
           <header className="flex min-h-[136px] items-center justify-between gap-5 max-sm:min-h-[94px]">
-            <div className="h-32 w-[390px] max-sm:h-[86px] max-sm:w-[230px]">
+            <div className="h-[106px] w-[300px] max-sm:h-[86px] max-sm:w-[230px]">
               <img
-                src="/budgo-logo-transparent.png"
+                src="/budgo-logo-hero-v2.png"
                 alt="Budgo"
-                className="h-32 w-[390px] object-contain object-left drop-shadow-[0_0_2px_rgba(255,255,255,.88)] drop-shadow-[0_9px_18px_rgba(0,21,70,.42)] max-sm:h-[86px] max-sm:w-[230px]"
+                className="h-[102px] w-[290px] object-contain object-left drop-shadow-[0_6px_15px_rgba(0,21,70,.32)] max-sm:h-[86px] max-sm:w-[230px]"
               />
             </div>
             <nav className="hidden items-center gap-7 text-sm font-bold text-white/90 md:flex" aria-label="Navegación principal"><a href="#como-funciona">Cómo funciona</a><a href="#destinos">Inspiración</a><a href="#ofertas">Ofertas</a></nav>
@@ -431,7 +431,7 @@ export default function Home() {
         <form
           onSubmit={submitSearch}
           id="budgo-search"
-          className="mx-auto grid max-w-7xl gap-2 rounded-[20px] border border-[#18C4C7]/75 bg-white/95 p-2 shadow-2xl shadow-slate-900/15 md:grid-cols-[1.12fr_.95fr_1.42fr_1.08fr_158px]"
+          className="mx-auto grid max-w-7xl gap-2 rounded-[20px] border border-[#18C4C7]/75 bg-white/95 p-2 shadow-2xl shadow-slate-900/15 md:grid-cols-[1.12fr_.95fr_1.65fr_1.08fr_158px]"
         >
           <FieldShell label="Desde dónde viajas">
             <select
@@ -447,14 +447,17 @@ export default function Home() {
           </FieldShell>
 
           <FieldShell label="Presupuesto">
-            <input
-              type="number"
-              min={0}
-              step={50}
-              value={budget}
-              onChange={(event) => setBudget(Number(event.target.value))}
-              className="mt-1 w-full bg-transparent text-lg font-bold outline-none"
-            />
+            <div className="relative mt-1">
+              <input
+                type="number"
+                min={0}
+                step={50}
+                value={budget}
+                onChange={(event) => setBudget(Number(event.target.value))}
+                className="w-full bg-transparent pr-7 text-lg font-bold outline-none"
+              />
+              <span className="pointer-events-none absolute right-1 top-0.5 text-lg font-bold text-slate-700">€</span>
+            </div>
           </FieldShell>
 
           <FieldShell label="Fechas del viaje">
@@ -475,7 +478,7 @@ export default function Home() {
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
               <strong className="text-[#0156A6]">{nights > 0 ? `${nights} ${nights === 1 ? "noche" : "noches"}` : "Elige las fechas"}</strong>
               <div className="flex gap-1" aria-label="Duración rápida">
-                {[2, 3, 4, 7].map((length) => <button key={length} type="button" onClick={() => chooseStayLength(length)} className="rounded-full border border-slate-200 bg-white px-2 py-1 font-bold text-slate-600 transition hover:border-[#18C4C7] hover:text-[#0156A6]">{length} noches</button>)}
+                {[2, 3, 4, 7].map((length) => <button key={length} type="button" onClick={() => chooseStayLength(length)} className={`rounded-full border px-2 py-1 font-bold transition ${nights === length ? "border-[#18C4C7] bg-[#7be8e3] text-[#073b63]" : "border-slate-200 bg-white text-slate-600 hover:border-[#18C4C7] hover:text-[#0156A6]"}`}>{length} noches</button>)}
               </div>
             </div>
           </FieldShell>
