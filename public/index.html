@@ -707,6 +707,8 @@
       .search .field:nth-child(3) .date-control::after { left: 11px; right: auto; top: 20px; }
       .search .field:nth-child(3) .date-control input[type="text"] { height: 40px; margin: 0; padding: 0 8px 0 35px; border: 1px solid #cad5e2; border-radius: 10px; background: #fff; font-size: 15px; }
       .search .occupancy-trigger { padding: 0 12px; }
+      .search #occupancy { display: block; min-width: 0; overflow: hidden; color: #0f172a; font-size: 16px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+      .search #occupancy:empty::before { content: "0 adultos · 0 niños"; }
       .search .date-shortcut {
         border: 1px solid #99dee1;
         border-radius: 999px;
@@ -799,7 +801,7 @@
         <div class="wrap">
           <header class="topbar">
             <div class="brand-card">
-              <img class="logo" src="/budgo-logo-hero-v2.png" alt="Budgo" />
+              <img class="logo" src="/budgo-logo-transparent.png" alt="Budgo" onerror="this.onerror=null; this.src='/budgo-logo.png';" />
             </div>
             <nav class="main-nav" aria-label="Navegación principal">
               <a href="#como-funciona">Cómo funciona</a>
@@ -1344,7 +1346,7 @@
         const layout = document.querySelector("#travelLayout");
         const adults = adultCount();
         const children = travelers.filter((traveler) => traveler.age < 18);
-        document.querySelector("#occupancy").textContent = adults + " adultos · " + children.length + " niños";
+        document.querySelector("#occupancy").textContent = `${Number.isFinite(adults) ? adults : 0} adultos · ${Number.isFinite(children.length) ? children.length : 0} niños`;
         document.querySelector("#adultCount").textContent = adults;
         document.querySelector("#childCount").textContent = children.length;
         rows.innerHTML = travelers.length
