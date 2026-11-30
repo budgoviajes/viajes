@@ -123,16 +123,16 @@ function DateField({
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-md border border-slate-300 bg-white py-1.5 pl-2 pr-8 text-sm font-bold outline-[#18C4C7]"
+        className="h-10 w-full rounded-[10px] border border-slate-300 bg-white py-1.5 pl-9 pr-2 text-sm font-bold outline-[#18C4C7]"
       />
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 flex w-8 items-center justify-center text-slate-600">📅</span>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex w-8 items-center justify-center text-slate-600">📅</span>
       <input
         type="date"
         value={isoValue}
         min={min}
         onChange={(event) => onChange(toDisplayDate(event.target.value))}
         aria-label={`Abrir calendario: ${label}`}
-        className="absolute inset-y-0 right-0 h-full w-8 cursor-pointer opacity-0"
+        className="absolute inset-y-0 right-0 h-full w-full cursor-pointer opacity-0"
       />
     </div>
   );
@@ -437,7 +437,7 @@ export default function Home() {
             <select
               value={tripStart}
               onChange={(event) => setTripStart(event.target.value)}
-              className="mt-1 w-full bg-transparent text-base font-bold outline-none"
+              className="mt-1 h-10 w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base font-bold outline-none"
             >
               <option value="">Selecciona provincia</option>
               {tripStarts.map((start) => (
@@ -447,21 +447,21 @@ export default function Home() {
           </FieldShell>
 
           <FieldShell label="Presupuesto">
-            <div className="relative mt-1">
+            <div className="relative mt-1 h-10 rounded-[10px] border border-slate-300 bg-white px-3">
               <input
                 type="number"
                 min={0}
                 step={50}
                 value={budget}
                 onChange={(event) => setBudget(Number(event.target.value))}
-                className="w-full bg-transparent pr-7 text-lg font-bold outline-none"
+                className="h-full w-full bg-transparent pr-12 text-lg font-bold outline-none"
               />
               <span className="pointer-events-none absolute right-6 top-0.5 text-lg font-bold text-slate-700">€</span><span className="pointer-events-none absolute right-0 top-0 text-lg font-bold text-slate-700">⌄</span>
             </div>
           </FieldShell>
 
           <FieldShell label="Fechas del viaje">
-            <div className="mt-1 grid grid-cols-2 gap-2">
+            <div className="mt-1 grid grid-cols-2 gap-5">
               <DateField
                 value={startDateText}
                 onChange={updateStartDate}
@@ -485,7 +485,7 @@ export default function Home() {
 
           <FieldShell label="Ocupación">
             <div className="relative mt-1">
-              <button type="button" onClick={() => setOccupancyOpen((current) => !current)} className="flex w-full items-center justify-between text-left text-lg font-bold">
+              <button type="button" onClick={() => setOccupancyOpen((current) => !current)} className="flex h-10 w-full items-center justify-between rounded-[10px] border border-slate-300 bg-white px-3 text-left text-base font-bold">
                 <span>{adults} adultos · {children} niños</span>
                 <span className="text-lg text-slate-700">⌄</span>
               </button>

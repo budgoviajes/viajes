@@ -672,19 +672,41 @@
       .ai-prompt button { flex: 0 0 auto; border: 0; border-radius: 13px; padding: 14px 20px; background: linear-gradient(135deg, #19d4db, #0076e8); color: white; font-weight: 900; cursor: pointer; box-shadow: 0 8px 20px rgba(0,118,232,.24); }
       .ai-hint { margin: 10px auto 0; color: rgba(255,255,255,.75); font-size: 12px; }
       .idea-summary { min-height: 18px; margin: 7px auto 0; color: #d7fbff; font-size: 13px; font-weight: 700; }
-      .search-shell { position: relative; z-index: 2; margin: -53px auto 0; }
-      .search { max-width: 1120px; padding: 10px 14px; border-radius: 24px; box-shadow: 0 22px 54px rgba(10, 42, 76, .2); }
+      .search-shell { position: relative; z-index: 2; max-width: 1680px; margin: -53px auto 0; padding: 0 32px; }
+      .search { max-width: none; padding: 10px 18px; border-radius: 24px; box-shadow: 0 22px 54px rgba(10, 42, 76, .2); }
       .field { min-height: 96px; padding: 10px 16px; border: 0; border-radius: 0; background: transparent; }
       .search > .field:nth-child(n + 2) { border-left: 1px solid #dbe5ed; }
       .field:hover { background: rgba(248, 250, 252, .8); border-color: transparent; }
       .search button { border-radius: 14px; }
       .search > button[type="submit"] { min-height: 70px; margin: 3px 0 3px 3px; font-size: 17px; }
-      .search .field:first-child { position: relative; padding-left: 39px; }
-      .search .field:first-child::before { content: "⌖"; position: absolute; left: 16px; bottom: 27px; color: #244369; font-size: 20px; font-weight: 900; }
+      .search .field:first-child { position: relative; padding-left: 42px; }
+      .search .field:first-child::before { content: ""; position: absolute; left: 18px; bottom: 28px; width: 13px; height: 13px; border: 2px solid #244369; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
+      .search .field:first-child::after { content: ""; position: absolute; left: 22px; bottom: 32px; width: 4px; height: 4px; border-radius: 50%; background: #244369; }
       .budget-control::after { content: "⌄"; position: absolute; right: 0; top: -1px; color: #244369; font-size: 19px; font-weight: 900; }
       .budget-control input { padding-right: 45px; }
       .budget-control .currency-symbol { right: 24px; }
       .occupancy-trigger small { color: #244369; font-size: 18px; }
+      .search .field:nth-child(3) { position: relative; }
+      .search .field:nth-child(3) .dates { grid-template-columns: minmax(125px, 170px) minmax(125px, 170px); gap: 28px; }
+      .search .field:nth-child(3) .date-control + .date-control::before { content: "—"; position: absolute; left: -21px; top: 47%; transform: translateY(-50%); color: #425b78; font-weight: 800; }
+      .search .field:nth-child(3) .date-duration { display: block; margin-top: 7px; }
+      .search .field:nth-child(3) .night-count { position: absolute; left: 390px; top: 40px; padding: 7px 13px; border-radius: 999px; background: #7be8e3; color: #073b63; }
+      .search .field:nth-child(3) .date-shortcuts { gap: 9px; }
+      .search .field:nth-child(3) .date-shortcut { padding: 6px 14px; font-size: 12px; }
+      /* Controles interiores: el buscador se comporta como los combos de la referencia. */
+      .search .field select,
+      .search .budget-control,
+      .search .occupancy-trigger { height: 40px; margin-top: 6px; border: 1px solid #cad5e2; border-radius: 10px; background: #fff; }
+      .search .field select { padding: 0 32px 0 12px; font-size: 16px; }
+      .search .budget-control { display: flex; align-items: center; padding: 0 12px; }
+      .search .budget-control input { height: 38px; padding-right: 54px; font-size: 16px; }
+      .search .budget-control::after { right: 12px; top: 7px; }
+      .search .budget-control .currency-symbol { right: 34px; top: 9px; }
+      .search .field:nth-child(3) .dates { margin-top: 6px; }
+      .search .field:nth-child(3) .date-control { height: 40px; }
+      .search .field:nth-child(3) .date-control::after { left: 11px; right: auto; top: 20px; }
+      .search .field:nth-child(3) .date-control input[type="text"] { height: 40px; margin: 0; padding: 0 8px 0 35px; border: 1px solid #cad5e2; border-radius: 10px; background: #fff; font-size: 15px; }
+      .search .occupancy-trigger { padding: 0 12px; }
       .search .date-shortcut {
         border: 1px solid #99dee1;
         border-radius: 999px;
