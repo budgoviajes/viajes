@@ -646,6 +646,10 @@
         width: 300px;
         height: 106px;
         padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
       }
       .logo {
         display: block;
@@ -696,15 +700,23 @@
       .trust-strip { max-width: 1280px; margin: 17px auto 0; padding: 0 22px; color: #45617f; font-size: 13px; font-weight: 700; text-align: center; }
       .trust-strip span { display: inline-block; margin: 0 10px; }
       .layout.no-travelers { grid-template-columns: 1fr; }
+      .layout.no-travelers .results-head { justify-content: center; text-align: center; margin-bottom: 24px; }
+      .layout.no-travelers #resultsCopy { display: none; }
+      .layout.no-travelers .mood-filters,
+      .layout.no-travelers .estimate-note { display: none; }
+      .trust-strip { display: none; }
       .cheap:empty { display: none; }
       .empty { grid-column: 1 / -1; }
-      .inspiration-empty { padding: 20px; text-align: left; }
-      .inspiration-empty > p { margin-bottom: 18px; }
-      .inspiration-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-      .inspiration-card { width: 100%; min-height: 160px; padding: 18px; border: 0; border-radius: 14px; background: linear-gradient(145deg, rgba(1, 86, 166, .88), rgba(24, 196, 199, .68)), var(--inspiration-image) center / cover; color: white; text-align: left; cursor: pointer; }
-      .inspiration-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(1, 86, 166, .2); }
-      .inspiration-card strong { display: block; font-size: 19px; }
-      .inspiration-card span { display: block; margin-top: 8px; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.9); }
+      .inspiration-empty { padding: 0; text-align: left; background: transparent; border: 0; box-shadow: none; }
+      .inspiration-empty > h3,
+      .inspiration-empty > p { display: none; }
+      .inspiration-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+      .inspiration-card { position: relative; isolation: isolate; width: 100%; min-height: 255px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px; border: 0; border-radius: 20px; background: var(--inspiration-image) center / cover; color: white; text-align: left; cursor: pointer; box-shadow: 0 14px 28px rgba(15, 55, 90, .12); transition: transform .2s ease, box-shadow .2s ease; }
+      .inspiration-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(0, 31, 78, .82) 0%, rgba(0, 63, 136, .12) 65%); }
+      .inspiration-card:hover { transform: translateY(-5px); box-shadow: 0 20px 34px rgba(1, 86, 166, .22); }
+      .inspiration-card strong { display: block; font-size: clamp(24px, 2.2vw, 31px); line-height: 1.05; text-shadow: 0 2px 9px rgba(0,0,0,.3); }
+      .inspiration-card span { display: block; margin-top: 7px; max-width: 70%; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.96); }
+      .inspiration-card em { position: absolute; right: 18px; bottom: 18px; border-radius: 999px; padding: 9px 13px; background: rgba(255,255,255,.96); color: #082b60; font-size: 15px; font-style: normal; font-weight: 900; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
       .show-more { width: 100%; margin-top: 18px; padding: 13px; border: 1px solid var(--blue); border-radius: 10px; background: white; color: var(--blue); font-weight: 900; cursor: pointer; }
       .how-it-works { max-width: 1280px; margin: 42px auto 0; padding: 0 22px 44px; }
       .how-it-works h2 { font-size: 28px; margin-bottom: 16px; }
@@ -1352,7 +1364,7 @@
         if (!hasSearched) {
           document.querySelector("#resultsCopy").textContent = "Completa la búsqueda para ver destinos recomendados.";
           document.querySelector("#cheapest").innerHTML = "";
-          results.innerHTML = `<div class="empty inspiration-empty"><h3>Empieza por una idea</h3><p class="muted">Completa la búsqueda o elige una inspiración: prepararemos el formulario por ti.</p><div class="inspiration-grid"><button class="inspiration-card" data-idea="4 días de playa para dos personas hasta 900 €" style="--inspiration-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80')"><strong>Escapada de playa</strong><span>Sol, costa y desconexión para unos días.</span></button><button class="inspiration-card" data-idea="3 días de ciudad para dos personas hasta 700 €" style="--inspiration-image:url('https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=800&q=80')"><strong>Fin de semana cultural</strong><span>Ciudades con historia, gastronomía y paseos.</span></button><button class="inspiration-card" data-idea="4 días de naturaleza para 2 adultos y 2 niños hasta 1200 €" style="--inspiration-image:url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80')"><strong>Naturaleza en familia</strong><span>Rutas y planes para viajar con calma.</span></button></div></div>`;
+          results.innerHTML = `<div class="empty inspiration-empty"><h3>Destinos para inspirarte</h3><p class="muted">Elige una escapada y Budgo preparará la búsqueda por ti.</p><div class="inspiration-grid"><button class="inspiration-card" data-idea="4 días en Barcelona para dos personas hasta 900 €" style="--inspiration-image:url('https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=1000&q=85')"><strong>⌖ Barcelona</strong><span>Cultura, gastronomía y mar</span><em>Desde 290 €</em></button><button class="inspiration-card" data-idea="4 días en Valencia para dos personas hasta 900 €" style="--inspiration-image:url('https://images.unsplash.com/photo-1557513600-0b80f0d3f6d1?auto=format&fit=crop&w=1000&q=85')"><strong>⌖ Valencia</strong><span>Ciudad, playa y mucho más</span><em>Desde 260 €</em></button><button class="inspiration-card" data-idea="4 días en Málaga para dos personas hasta 900 €" style="--inspiration-image:url('https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1000&q=85')"><strong>⌖ Málaga</strong><span>Sol, arte y buen ambiente</span><em>Desde 320 €</em></button></div></div>`;
           return;
         }
         const options = buildOptions();

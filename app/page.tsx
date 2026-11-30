@@ -555,7 +555,7 @@ export default function Home() {
           </aside> : null}
 
           <section id="destinos">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div className={`mb-4 flex flex-wrap items-end gap-3 ${hasSearched ? "justify-between" : "justify-center text-center"}`}>
               <div>
                 <h2 className="text-3xl font-black tracking-[-.04em]">Escapadas que encajan contigo</h2>
                 <p className="text-sm text-slate-500">
@@ -573,11 +573,12 @@ export default function Home() {
               ) : null}
             </div>
 
-            <div className="mb-5 flex flex-wrap gap-2" aria-label="Ideas de viaje">{["Para ti", "Playa", "Ciudad", "Naturaleza", "Pareja", "Familia"].map((filter) => <button type="button" key={filter} onClick={() => setActiveMood(filter)} className={`rounded-full border px-4 py-2 text-sm font-bold transition ${activeMood === filter ? "border-[#0156A6] bg-[#0156A6] text-white" : "border-slate-200 bg-white text-slate-700 hover:border-[#0156A6]"}`}>{filter}</button>)}</div>
-
-            <div className="mb-4 rounded-md border border-[#18C4C7]/40 bg-[#EAFBFB] px-4 py-3 text-sm leading-relaxed text-slate-700">
-              <strong>Estimaciones Budgo:</strong> confirma siempre el precio final y la disponibilidad en Booking.com.
-            </div>
+            {hasSearched ? <>
+              <div className="mb-5 flex flex-wrap gap-2" aria-label="Ideas de viaje">{["Para ti", "Playa", "Ciudad", "Naturaleza", "Pareja", "Familia"].map((filter) => <button type="button" key={filter} onClick={() => setActiveMood(filter)} className={`rounded-full border px-4 py-2 text-sm font-bold transition ${activeMood === filter ? "border-[#0156A6] bg-[#0156A6] text-white" : "border-slate-200 bg-white text-slate-700 hover:border-[#0156A6]"}`}>{filter}</button>)}</div>
+              <div className="mb-4 rounded-md border border-[#18C4C7]/40 bg-[#EAFBFB] px-4 py-3 text-sm leading-relaxed text-slate-700">
+                <strong>Estimaciones Budgo:</strong> confirma siempre el precio final y la disponibilidad en Booking.com.
+              </div>
+            </> : null}
 
             {error ? (
               <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-red-700">
@@ -586,12 +587,8 @@ export default function Home() {
             ) : null}
 
             {!hasSearched ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h3 className="text-xl font-black">Empieza por una idea</h3>
-                <p className="mt-2 text-slate-500">Completa la búsqueda o inspírate con estas escapadas. Budgo te ayudará a ajustar el viaje a tu presupuesto.</p>
-                <div className="mt-5 grid gap-3 md:grid-cols-3">
-                  {[['Escapada de playa', 'Sol, costa y desconexión para unos días.', 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80', '4 días de playa para dos personas hasta 900 €'], ['Fin de semana cultural', 'Ciudades con historia, gastronomía y paseos.', 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=800&q=80', '3 días de ciudad para dos personas hasta 700 €'], ['Naturaleza en familia', 'Rutas y planes para viajar con calma.', 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80', '4 días de naturaleza para 2 adultos y 2 niños hasta 1200 €']].map(([title, copy, image, idea]) => <button type="button" key={title} onClick={() => { setTravelIdea(idea); prepareIdea(idea); }} className="min-h-40 rounded-xl bg-cover bg-center p-4 text-left text-white transition hover:-translate-y-1 hover:shadow-xl" style={{ backgroundImage: `linear-gradient(145deg, rgba(1,86,166,.88), rgba(24,196,199,.62)), url(${image})` }}><strong className="text-lg">{title}</strong><p className="mt-2 text-sm text-white/90">{copy}</p></button>)}
-                </div>
+              <div className="grid gap-6 md:grid-cols-3">
+                {[['Barcelona', 'Cultura, gastronomía y mar', 'https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=1000&q=85', '4 días en Barcelona para dos personas hasta 900 €', 'Desde 290 €'], ['Valencia', 'Ciudad, playa y mucho más', 'https://images.unsplash.com/photo-1557513600-0b80f0d3f6d1?auto=format&fit=crop&w=1000&q=85', '4 días en Valencia para dos personas hasta 900 €', 'Desde 260 €'], ['Málaga', 'Sol, arte y buen ambiente', 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1000&q=85', '4 días en Málaga para dos personas hasta 900 €', 'Desde 320 €']].map(([title, copy, image, idea, price]) => <button type="button" key={title} onClick={() => { setTravelIdea(idea); prepareIdea(idea); }} className="relative flex min-h-[255px] flex-col justify-end overflow-hidden rounded-[20px] bg-cover bg-center p-5 text-left text-white shadow-lg shadow-slate-900/10 transition hover:-translate-y-1 hover:shadow-xl" style={{ backgroundImage: `linear-gradient(0deg, rgba(0,31,78,.82) 0%, rgba(0,63,136,.12) 65%), url(${image})` }}><strong className="text-2xl font-black drop-shadow-md">⌖ {title}</strong><p className="mt-2 max-w-[70%] text-sm text-white">{copy}</p><span className="absolute bottom-4 right-4 rounded-full bg-white px-3 py-2 text-sm font-black text-[#082B60] shadow-md">{price}</span></button>)}
               </div>
             ) : visibleOptions.length === 0 ? (
               <div className="rounded-md border border-slate-200 bg-white p-8 text-center shadow-sm">
