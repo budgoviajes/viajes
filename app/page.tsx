@@ -105,10 +105,12 @@ function DateField({
   value,
   onChange,
   label,
+  min,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
+  min?: string;
 }) {
   const isoValue = toIsoDate(value) ?? "";
 
@@ -127,6 +129,7 @@ function DateField({
       <input
         type="date"
         value={isoValue}
+        min={min}
         onChange={(event) => onChange(toDisplayDate(event.target.value))}
         aria-label={`Abrir calendario: ${label}`}
         className="absolute inset-y-0 right-0 h-full w-8 cursor-pointer opacity-0"
@@ -288,6 +291,33 @@ export default function Home() {
     setTravelers((current) => current.map((traveler) => traveler.id === id ? { ...traveler, age } : traveler));
   }
 
+  function chooseStayLength(length: number, baseInput?: string) {
+    const base = baseInput ?? toIsoDate(startDateText) ?? toDateInput(new Date());
+    const departure = new Date(`${base}T00:00:00`);
+    const returnDate = new Date(departure);
+    returnDate.setDate(returnDate.getDate() + length);
+    setStartDateText(toDisplayDate(base));
+    setEndDateText(toDisplayDate(toDateInput(returnDate)));
+    setError("");
+  }
+
+  function updateStartDate(value: string) {
+    setStartDateText(value);
+    const nextStart = toIsoDate(value);
+    const currentEnd = toIsoDate(endDateText);
+    if (nextStart && (!currentEnd || currentEnd <= nextStart)) chooseStayLength(1, nextStart);
+  }
+
+  function updateEndDate(value: string) {
+    setEndDateText(value);
+    const nextEnd = toIsoDate(value);
+    if (startDate && nextEnd && nextEnd <= startDate) {
+      const nextDay = new Date(`${startDate}T00:00:00`);
+      nextDay.setDate(nextDay.getDate() + 1);
+      setEndDateText(toDisplayDate(toDateInput(nextDay)));
+    }
+  }
+
   function prepareIdea(rawIdea = travelIdea) {
     const idea = rawIdea.trim().toLowerCase();
     if (!idea) return;
@@ -337,7 +367,7 @@ export default function Home() {
 
   async function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!tripStart || budget <= 0 || travelers.length === 0 || !startDate || !endDate) {
+    if (!tripStart || budget <= 0 || travelers.length === 0 || !startDate || !endDate || endDate <= startDate) {
       setError("Selecciona el origen, un presupuesto, las fechas y al menos un viajero.");
       return;
     }
@@ -431,14 +461,22 @@ export default function Home() {
             <div className="mt-1 grid grid-cols-2 gap-2">
               <DateField
                 value={startDateText}
-                onChange={setStartDateText}
+                onChange={updateStartDate}
                 label="Fecha de inicio, formato día mes año"
+                min={toDateInput(new Date())}
               />
               <DateField
                 value={endDateText}
-                onChange={setEndDateText}
+                onChange={updateEndDate}
                 label="Fecha de vuelta, formato día mes año"
+                min={startDate ?? toDateInput(new Date())}
               />
+            </div>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <strong className="text-[#0156A6]">{nights > 0 ? `${nights} ${nights === 1 ? "noche" : "noches"}` : "Elige las fechas"}</strong>
+              <div className="flex gap-1" aria-label="Duración rápida">
+                {[2, 3, 4, 7].map((length) => <button key={length} type="button" onClick={() => chooseStayLength(length)} className="rounded-full border border-slate-200 bg-white px-2 py-1 font-bold text-slate-600 transition hover:border-[#18C4C7] hover:text-[#0156A6]">{length} noches</button>)}
+              </div>
             </div>
           </FieldShell>
 

@@ -162,6 +162,19 @@
 
       .dates input { min-width: 0; }
 
+      .date-duration {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 7px;
+      }
+
+      .night-count { color: #0156a6; font-size: 12px; font-weight: 900; white-space: nowrap; }
+      .date-shortcuts { display: flex; gap: 4px; }
+      .date-shortcut { border: 1px solid #dbe5ed; border-radius: 999px; padding: 4px 6px; background: #fff; color: #52647a; font-size: 11px; font-weight: 800; cursor: pointer; }
+      .date-shortcut:hover { border-color: #18c4c7; color: #0156a6; }
+
       .date-control {
         position: relative;
       }
@@ -779,6 +792,15 @@
                 <input id="endDatePicker" type="date" aria-label="Abrir calendario de fecha de vuelta" />
               </div>
             </div>
+            <div class="date-duration">
+              <strong id="nightCount" class="night-count" aria-live="polite">1 noche</strong>
+              <div class="date-shortcuts" aria-label="Duración rápida">
+                <button class="date-shortcut" type="button" data-nights="2">2 noches</button>
+                <button class="date-shortcut" type="button" data-nights="3">3 noches</button>
+                <button class="date-shortcut" type="button" data-nights="4">4 noches</button>
+                <button class="date-shortcut" type="button" data-nights="7">7 noches</button>
+              </div>
+            </div>
           </label>
           <div class="field occupancy-field">
             <span>Ocupación</span>
@@ -1057,10 +1079,7 @@
         const start = new Date();
         const end = new Date(start);
         end.setDate(end.getDate() + 1);
-        document.querySelector("#startDate").value = displayDate(start);
-        document.querySelector("#endDate").value = displayDate(end);
-        document.querySelector("#startDatePicker").value = localIsoDate(start);
-        document.querySelector("#endDatePicker").value = localIsoDate(end);
+        setDateRange(start, end);
       }
 
       function localIsoDate(date) {
@@ -1090,6 +1109,39 @@
         const start = new Date(startValue + "T00:00:00");
         const end = new Date(endValue + "T00:00:00");
         return Math.max(0, Math.round((end - start) / 86400000));
+      }
+
+      function setDateRange(start, end) {
+        document.querySelector("#startDate").value = displayDate(start);
+        document.querySelector("#endDate").value = displayDate(end);
+        document.querySelector("#startDatePicker").value = localIsoDate(start);
+        document.querySelector("#endDatePicker").value = localIsoDate(end);
+        updateDateDuration();
+      }
+
+      function updateDateDuration() {
+        const startValue = isoDate(document.querySelector("#startDate").value);
+        const endValue = isoDate(document.querySelector("#endDate").value);
+        const todayValue = localIsoDate(new Date());
+        document.querySelector("#startDatePicker").min = todayValue;
+        document.querySelector("#endDatePicker").min = startValue || todayValue;
+        if (startValue && endValue && endValue <= startValue) {
+          const nextDay = new Date(startValue + "T00:00:00");
+          nextDay.setDate(nextDay.getDate() + 1);
+          document.querySelector("#endDate").value = displayDate(nextDay);
+          document.querySelector("#endDatePicker").value = localIsoDate(nextDay);
+        }
+        const duration = nights();
+        document.querySelector("#nightCount").textContent = duration > 0 ? duration + (duration === 1 ? " noche" : " noches") : "Elige las fechas";
+      }
+
+      function setStayLength(length) {
+        const startValue = isoDate(document.querySelector("#startDate").value) || localIsoDate(new Date());
+        const start = new Date(startValue + "T00:00:00");
+        const end = new Date(start);
+        end.setDate(end.getDate() + length);
+        setDateRange(start, end);
+        render();
       }
 
       function travelerWeight() {
@@ -1348,6 +1400,7 @@
       }
 
       function render() {
+        updateDateDuration();
         renderTravelers();
         renderResults();
       }
@@ -1443,7 +1496,7 @@
       document.querySelector("#search").addEventListener("submit", (event) => {
         event.preventDefault();
         const error = document.querySelector("#searchError");
-        if (!document.querySelector("#tripStart").value || Number(document.querySelector("#budget").value || 0) <= 0 || !travelers.length || !isoDate(document.querySelector("#startDate").value) || !isoDate(document.querySelector("#endDate").value)) {
+        if (!document.querySelector("#tripStart").value || Number(document.querySelector("#budget").value || 0) <= 0 || !travelers.length || !isoDate(document.querySelector("#startDate").value) || !isoDate(document.querySelector("#endDate").value) || nights() <= 0) {
           error.textContent = "Completa origen, presupuesto, fechas y al menos un viajero para ver recomendaciones.";
           error.hidden = false;
           return;
@@ -1461,12 +1514,18 @@
         pickerInput.addEventListener("change", () => {
           const pickedDate = new Date(pickerInput.value + "T00:00:00");
           textInput.value = displayDate(pickedDate);
+          updateDateDuration();
           render();
         });
         textInput.addEventListener("change", () => {
           const value = isoDate(textInput.value);
           if (value) pickerInput.value = value;
+          updateDateDuration();
         });
+      });
+
+      document.querySelectorAll(".date-shortcut").forEach((button) => {
+        button.addEventListener("click", () => setStayLength(Number(button.dataset.nights)));
       });
 
       ["budget", "startDate", "endDate", "tripStart", "flights", "carRental"].forEach((id) => {
