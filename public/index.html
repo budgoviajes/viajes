@@ -108,7 +108,7 @@
 
       .search {
         display: grid;
-        grid-template-columns: 1.12fr .95fr 1.65fr 1.08fr 158px;
+        grid-template-columns: 1.08fr .88fr 1.82fr 1.12fr 150px;
         gap: 6px;
         padding: 6px;
         border: 1px solid rgba(24, 196, 199, .75);
@@ -673,10 +673,18 @@
       .ai-hint { margin: 10px auto 0; color: rgba(255,255,255,.75); font-size: 12px; }
       .idea-summary { min-height: 18px; margin: 7px auto 0; color: #d7fbff; font-size: 13px; font-weight: 700; }
       .search-shell { position: relative; z-index: 2; margin: -53px auto 0; }
-      .search { padding: 8px; border-radius: 20px; box-shadow: 0 22px 54px rgba(10, 42, 76, .2); }
-      .field { min-height: 112px; border: 1px solid transparent; border-radius: 14px; }
-      .field:hover { background: white; border-color: #d7e5ee; }
+      .search { max-width: 1120px; padding: 10px 14px; border-radius: 24px; box-shadow: 0 22px 54px rgba(10, 42, 76, .2); }
+      .field { min-height: 96px; padding: 10px 16px; border: 0; border-radius: 0; background: transparent; }
+      .search > .field:nth-child(n + 2) { border-left: 1px solid #dbe5ed; }
+      .field:hover { background: rgba(248, 250, 252, .8); border-color: transparent; }
       .search button { border-radius: 14px; }
+      .search > button[type="submit"] { min-height: 70px; margin: 3px 0 3px 3px; font-size: 17px; }
+      .search .field:first-child { position: relative; padding-left: 39px; }
+      .search .field:first-child::before { content: "⌖"; position: absolute; left: 16px; bottom: 27px; color: #244369; font-size: 20px; font-weight: 900; }
+      .budget-control::after { content: "⌄"; position: absolute; right: 0; top: -1px; color: #244369; font-size: 19px; font-weight: 900; }
+      .budget-control input { padding-right: 45px; }
+      .budget-control .currency-symbol { right: 24px; }
+      .occupancy-trigger small { color: #244369; font-size: 18px; }
       .search .date-shortcut {
         border: 1px solid #99dee1;
         border-radius: 999px;
@@ -834,7 +842,7 @@
           <div class="field occupancy-field">
             <span>Ocupación</span>
             <button id="occupancyToggle" class="occupancy-trigger" type="button" aria-expanded="false">
-              <strong id="occupancy">0 adultos - 0 ninos</strong><small>Editar</small>
+              <strong id="occupancy">0 adultos · 0 niños</strong><small>⌄</small>
             </button>
             <div id="occupancyMenu" class="occupancy-menu" hidden>
               <div class="stepper-row"><span>Adultos</span><div class="stepper"><button id="adultsMinus" type="button" aria-label="Quitar adulto">−</button><strong id="adultCount">0</strong><button id="adultsPlus" type="button" aria-label="Añadir adulto">+</button></div></div>
@@ -842,7 +850,7 @@
               <div id="childAgeControls" class="child-ages"></div>
             </div>
           </div>
-          <button type="submit">Buscar</button>
+          <button type="submit">⌕&nbsp; Buscar</button>
         </form>
         <p id="searchError" class="search-error" role="alert" hidden></p>
       </section>
@@ -1314,7 +1322,7 @@
         const layout = document.querySelector("#travelLayout");
         const adults = adultCount();
         const children = travelers.filter((traveler) => traveler.age < 18);
-        document.querySelector("#occupancy").textContent = adults + " adultos - " + children.length + " ninos";
+        document.querySelector("#occupancy").textContent = adults + " adultos · " + children.length + " niños";
         document.querySelector("#adultCount").textContent = adults;
         document.querySelector("#childCount").textContent = children.length;
         rows.innerHTML = travelers.length

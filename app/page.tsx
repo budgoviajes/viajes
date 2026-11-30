@@ -94,7 +94,7 @@ function FieldShell({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex min-h-[112px] flex-col justify-center rounded-xl bg-slate-50 px-4 py-3 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-[#18C4C7]">
+    <label className="flex min-h-[96px] flex-col justify-center border-l border-slate-200 bg-transparent px-4 py-2 transition first:border-l-0 hover:bg-slate-50/70 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#18C4C7]">
       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</span>
       {children}
     </label>
@@ -431,13 +431,13 @@ export default function Home() {
         <form
           onSubmit={submitSearch}
           id="budgo-search"
-          className="mx-auto grid max-w-7xl gap-2 rounded-[20px] border border-[#18C4C7]/75 bg-white/95 p-2 shadow-2xl shadow-slate-900/15 md:grid-cols-[1.12fr_.95fr_1.65fr_1.08fr_158px]"
+          className="mx-auto grid max-w-6xl gap-0 rounded-[24px] border border-[#18C4C7]/75 bg-white/95 px-3 py-2 shadow-2xl shadow-slate-900/15 md:grid-cols-[1.08fr_.88fr_1.82fr_1.12fr_150px]"
         >
           <FieldShell label="Desde dónde viajas">
             <select
               value={tripStart}
               onChange={(event) => setTripStart(event.target.value)}
-              className="mt-1 w-full bg-transparent text-lg font-bold outline-none"
+              className="mt-1 w-full bg-transparent text-base font-bold outline-none"
             >
               <option value="">Selecciona provincia</option>
               {tripStarts.map((start) => (
@@ -456,7 +456,7 @@ export default function Home() {
                 onChange={(event) => setBudget(Number(event.target.value))}
                 className="w-full bg-transparent pr-7 text-lg font-bold outline-none"
               />
-              <span className="pointer-events-none absolute right-1 top-0.5 text-lg font-bold text-slate-700">€</span>
+              <span className="pointer-events-none absolute right-6 top-0.5 text-lg font-bold text-slate-700">€</span><span className="pointer-events-none absolute right-0 top-0 text-lg font-bold text-slate-700">⌄</span>
             </div>
           </FieldShell>
 
@@ -487,7 +487,7 @@ export default function Home() {
             <div className="relative mt-1">
               <button type="button" onClick={() => setOccupancyOpen((current) => !current)} className="flex w-full items-center justify-between text-left text-lg font-bold">
                 <span>{adults} adultos · {children} niños</span>
-                <span className="text-sm text-[#0156A6]">Editar</span>
+                <span className="text-lg text-slate-700">⌄</span>
               </button>
               {occupancyOpen ? (
                 <div className="absolute right-0 top-9 z-30 w-[320px] rounded-xl border border-slate-300 bg-white p-4 shadow-2xl">
@@ -503,9 +503,9 @@ export default function Home() {
 
           <button
             type="submit"
-            className="min-h-[76px] rounded-xl bg-[#0076E8] px-6 text-xl font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-[#01408D]"
+            className="my-1 min-h-[70px] rounded-xl bg-[#0076E8] px-5 text-lg font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-[#01408D]"
           >
-            {isLoading ? "Buscando" : "Buscar"}
+            {isLoading ? "Buscando" : "⌕ Buscar"}
           </button>
         </form>
         <p className="mx-auto mt-4 max-w-7xl text-center text-xs font-bold text-slate-600 sm:text-sm">✦ Presupuestos orientativos <span className="mx-2 text-slate-300">·</span> ↗ Reserva siempre en el proveedor <span className="mx-2 text-slate-300">·</span> ✓ Sin coste adicional para ti</p>
