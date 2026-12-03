@@ -672,6 +672,26 @@
       .ai-prompt button { flex: 0 0 auto; border: 0; border-radius: 13px; padding: 14px 20px; background: linear-gradient(135deg, #19d4db, #0076e8); color: white; font-weight: 900; cursor: pointer; box-shadow: 0 8px 20px rgba(0,118,232,.24); }
       .ai-hint { margin: 10px auto 0; color: rgba(255,255,255,.75); font-size: 12px; }
       .idea-summary { min-height: 18px; margin: 7px auto 0; color: #d7fbff; font-size: 13px; font-weight: 700; }
+      .ai-suggestions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 12px auto 0; }
+      .ai-suggestion { border: 1px solid rgba(255,255,255,.56); border-radius: 999px; padding: 7px 11px; background: rgba(1, 47, 106, .25); color: white; font-size: 12px; font-weight: 800; cursor: pointer; }
+      .ai-suggestion:hover { background: rgba(24, 196, 199, .32); border-color: #8ff5f2; }
+      .ai-reason { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid #18c4c7; border-radius: 0 8px 8px 0; background: #effcfc; color: #34516e; font-size: 13px; line-height: 1.4; }
+      .ai-coach { max-width: 900px; margin: 14px auto 0; padding: 14px 16px; border: 1px solid rgba(128,244,241,.8); border-radius: 14px; background: rgba(0, 51, 125, .52); color: white; text-align: left; box-shadow: 0 12px 30px rgba(0,25,80,.18); }
+      .ai-coach[hidden] { display: none; }
+      .ai-coach strong { display: block; font-size: 14px; }
+      .ai-coach p { margin: 5px 0 10px; font-size: 13px; color: rgba(255,255,255,.9); }
+      .ai-coach-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .ai-coach-actions button { border: 1px solid rgba(255,255,255,.65); border-radius: 999px; padding: 7px 11px; background: white; color: #07508f; font-size: 12px; font-weight: 900; cursor: pointer; }
+      .ai-coach-actions button.primary { border-color: #18c4c7; background: #18c4c7; color: #042e59; }
+      .compare-panel, .itinerary-panel { grid-column: 1 / -1; margin-top: 6px; padding: 20px; border: 1px solid #b9dbe9; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgba(15,55,90,.08); }
+      .compare-panel[hidden], .itinerary-panel[hidden] { display: none; }
+      .compare-panel h3, .itinerary-panel h3 { margin-bottom: 8px; }
+      .compare-table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; }
+      .compare-table th, .compare-table td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+      .compare-table th { color: #52647a; font-size: 12px; text-transform: uppercase; }
+      .compare-toggle, .itinerary-button { margin-top: 12px; border: 1px solid #9ed5e1; border-radius: 8px; padding: 8px 10px; background: white; color: #07508f; font-size: 12px; font-weight: 900; cursor: pointer; }
+      .compare-toggle input { margin-right: 6px; accent-color: #18c4c7; }
+      .itinerary-list { margin: 12px 0 0; padding-left: 20px; color: #34516e; line-height: 1.65; }
       .search-shell { position: relative; z-index: 2; max-width: 1680px; margin: -53px auto 0; padding: 0 32px; }
       .search { max-width: none; padding: 10px 18px; border-radius: 24px; box-shadow: 0 22px 54px rgba(10, 42, 76, .2); }
       .field { min-height: 96px; padding: 10px 16px; border: 0; border-radius: 0; background: transparent; }
@@ -831,6 +851,12 @@
               </div>
               <p id="ideaSummary" class="idea-summary" aria-live="polite"></p>
               <p class="ai-hint">Cuéntanos tu idea y prepararemos el formulario para ti.</p>
+              <div id="aiSuggestions" class="ai-suggestions" aria-label="Ideas para el asistente Budgo">
+                <button class="ai-suggestion" type="button" data-idea="4 días de playa en junio para dos personas hasta 900 €">☀️ Playa para dos</button>
+                <button class="ai-suggestion" type="button" data-idea="3 días de ciudad para dos personas hasta 700 €">🏛️ Escapada cultural</button>
+                <button class="ai-suggestion" type="button" data-idea="4 días en familia para 2 adultos y 2 niños hasta 1200 €">👨‍👩‍👧 Familia</button>
+              </div>
+              <section id="aiCoach" class="ai-coach" aria-live="polite" hidden></section>
           </div>
         </div>
       </section>
@@ -1135,6 +1161,7 @@
       let travelers = [];
       let activeMood = "Para ti";
       let visibleDestinationCount = 6;
+      let comparisonIds = [];
 
       const money = (value) =>
         new Intl.NumberFormat("es-ES", {
@@ -1244,11 +1271,52 @@
         if (range) parts.push(range[1] + "–" + range[2] + " " + range[3]);
         if (adults) parts.push(adults[1] + " adultos");
         if (children) parts.push(children[1] + " niños");
-        summary.textContent = parts.length ? "Entendido: " + parts.join(" · ") : "Escribe origen, presupuesto, fechas o viajeros para preparar tu búsqueda.";
+        const missing = [];
+        if (!origin) missing.push("origen");
+        if (!budget) missing.push("presupuesto");
+        if (!adults && !children) missing.push("viajeros");
+        summary.textContent = parts.length
+          ? "Budgo ha entendido: " + parts.join(" · ") + (missing.length ? ". Aún podemos afinar: " + missing.join(", ") + "." : ". Listo para preparar la búsqueda.")
+          : "Cuéntanos origen, presupuesto, fechas y viajeros; Budgo completará el formulario.";
       }
 
       function childCount() {
         return travelers.filter((traveler) => traveler.age < 18).length;
+      }
+
+      function recommendationReason(option, budget) {
+        const type = activeMood === "Playa" ? "una escapada de playa" : activeMood === "Ciudad" ? "una escapada urbana" : activeMood === "Naturaleza" ? "un plan de naturaleza" : option.destination.type === "Costa" ? "su equilibrio entre costa y presupuesto" : option.destination.type === "Ciudad" ? "su propuesta cultural y urbana" : "su ritmo tranquilo";
+        const people = travelers.length || 2;
+        return `${option.destination.name} encaja por ${type}: ${nights()} noches para ${people} ${people === 1 ? "persona" : "personas"} se estiman en ${money(option.total)}, dentro de tu máximo de ${money(budget)}.`;
+      }
+
+      function renderAiCoach() {
+        const coach = document.querySelector("#aiCoach");
+        const missing = [];
+        if (!document.querySelector("#tripStart").value) missing.push("desde dónde viajas");
+        if (Number(document.querySelector("#budget").value || 0) <= 0) missing.push("presupuesto");
+        if (!travelers.length) missing.push("viajeros");
+        coach.hidden = false;
+        coach.innerHTML = `<strong>✦ Asistente Budgo</strong><p>${missing.length ? `He preparado lo que he entendido. Para afinar tu escapada, completa: ${missing.join(", ")}.` : "He preparado tu búsqueda. Puedes editar cualquier dato antes de ver los destinos."}</p><div class="ai-coach-actions"><button type="button" data-ai-action="mood" data-mood="Playa">Playa</button><button type="button" data-ai-action="mood" data-mood="Ciudad">Ciudad</button><button type="button" data-ai-action="mood" data-mood="Naturaleza">Naturaleza</button><button type="button" data-ai-action="car">${document.querySelector("#carRental").checked ? "Sin coche" : "Añadir coche"}</button><button class="primary" type="button" data-ai-action="search">Confirmar y buscar</button></div>`;
+      }
+
+      function renderComparison(options) {
+        const panel = document.querySelector("#aiComparison");
+        if (!panel) return;
+        const selected = options.filter((option) => comparisonIds.includes(option.destination.id));
+        if (selected.length < 2) { panel.hidden = true; return; }
+        const cheapest = selected.reduce((best, item) => item.total < best.total ? item : best, selected[0]);
+        panel.hidden = false;
+        panel.innerHTML = `<h3>Comparador inteligente</h3><p class="muted">Para ahorrar, elige <strong>${cheapest.destination.name}</strong>. Si valoras el tipo de viaje, compara clima y estilo antes de confirmar en Booking.com.</p><table class="compare-table"><thead><tr><th>Destino</th><th>Mejor para</th><th>Estimación</th><th>Recomendación</th></tr></thead><tbody>${selected.map((option) => `<tr><td><strong>${option.destination.name}</strong></td><td>${option.destination.climate}</td><td>${money(option.total)}</td><td>${option === cheapest ? "Más económica" : option.destination.type === "Costa" ? "Mar y desconexión" : "Cultura y paseos"}</td></tr>`).join("")}</tbody></table>`;
+      }
+
+      function showItinerary(option) {
+        const panel = document.querySelector("#aiItinerary");
+        if (!panel) return;
+        const days = Math.max(2, nights());
+        panel.hidden = false;
+        panel.innerHTML = `<h3>Idea de itinerario · ${option.destination.name}</h3><p class="muted">Propuesta orientativa de Budgo; no incluye reservas ni disponibilidad.</p><ol class="itinerary-list"><li>Día 1: llegada, paseo de orientación y cena local.</li><li>Día 2: actividad principal adaptada a ${option.destination.climate.toLowerCase()}.</li>${days > 2 ? "<li>Día 3: tiempo libre para gastronomía, playa o barrios con encanto.</li>" : ""}${days > 3 ? `<li>Días 4–${days}: plan flexible y regreso.</li>` : "<li>Último día: desayuno tranquilo y regreso.</li>"}</ol>`;
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
 
       function trackedBookingUrl(bookingDestination, sid) {
@@ -1282,6 +1350,14 @@
           flights: document.querySelector("#flights").checked,
           carRental: document.querySelector("#carRental").checked,
         }));
+        if (localStorage.getItem("budgoAnalyticsConsent") === "accepted") {
+          localStorage.setItem("budgoTravelPreferences", JSON.stringify({
+            savedAt: Date.now(),
+            travelers: travelers.length,
+            budget: Number(document.querySelector("#budget").value || 0),
+            mood: activeMood,
+          }));
+        }
       }
 
       function restoreSearch() {
@@ -1441,6 +1517,7 @@
                       <div class="rank">#${index + 1} - Destino recomendado - Presupuesto Budgo</div>
                       <h3>${option.destination.name}, ${option.destination.country}</h3>
                       <p class="muted">${option.destination.climate}</p>
+                      <p class="ai-reason"><strong>Por qué encaja:</strong> ${recommendationReason(option, budget)}</p>
                     </div>
                     <div>
                       <div class="price">${money(option.total)}</div>
@@ -1461,11 +1538,14 @@
                     <span class="muted">${nights()} noches desde ${document.querySelector("#tripStart").value} para ${travelers.length} personas</span>
                     <a class="booking" href="${bookingUrl(option.destination)}" target="_blank" rel="noopener sponsored">Ver alojamientos en Booking.com</a>
                   </div>
+                  <label class="compare-toggle"><input class="compare-option" type="checkbox" data-destination-id="${option.destination.id}" ${comparisonIds.includes(option.destination.id) ? "checked" : ""}> Comparar este destino</label>
+                  <button class="itinerary-button" type="button" data-itinerary-id="${option.destination.id}">Ver idea de itinerario</button>
                 </div>
               </article>
             `;
           })
-          .join("") + (options.length > displayedOptions.length ? `<button id="showMoreDestinations" class="show-more" type="button">Ver más destinos (${options.length - displayedOptions.length})</button>` : "");
+          .join("") + (options.length > displayedOptions.length ? `<button id="showMoreDestinations" class="show-more" type="button">Ver más destinos (${options.length - displayedOptions.length})</button>` : "") + `<section id="aiComparison" class="compare-panel" hidden></section><section id="aiItinerary" class="itinerary-panel" hidden></section>`;
+        renderComparison(options);
       }
 
       function render() {
@@ -1538,9 +1618,33 @@
 
         document.querySelector("#search").scrollIntoView({ behavior: "smooth", block: "center" });
         render();
-        document.querySelector("#search").requestSubmit();
+        renderAiCoach();
       });
       document.querySelector("#travelIdea").addEventListener("input", updateIdeaSummary);
+      document.querySelector("#aiSuggestions").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-idea]");
+        if (!button) return;
+        document.querySelector("#travelIdea").value = button.dataset.idea;
+        updateIdeaSummary();
+        document.querySelector("#prepareIdea").click();
+      });
+      document.querySelector("#aiCoach").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-ai-action]");
+        if (!button) return;
+        if (button.dataset.aiAction === "mood") {
+          activeMood = button.dataset.mood;
+          document.querySelectorAll(".mood-chip").forEach((item) => item.classList.toggle("active", item.dataset.mood === activeMood));
+          render();
+          renderAiCoach();
+        }
+        if (button.dataset.aiAction === "car") {
+          const car = document.querySelector("#carRental");
+          car.checked = !car.checked;
+          render();
+          renderAiCoach();
+        }
+        if (button.dataset.aiAction === "search") document.querySelector("#search").requestSubmit();
+      });
       document.querySelector("#results").addEventListener("click", (event) => {
         const target = event.target instanceof Element ? event.target : null;
         const inspiration = target?.closest("[data-idea]");
@@ -1553,6 +1657,20 @@
         if (target?.closest("#showMoreDestinations")) {
           visibleDestinationCount += 6;
           renderResults();
+        }
+        const compare = target?.closest(".compare-option");
+        if (compare) {
+          const id = compare.dataset.destinationId;
+          if (compare.checked) {
+            if (comparisonIds.length >= 3) { compare.checked = false; alert("Puedes comparar hasta tres destinos."); return; }
+            comparisonIds.push(id);
+          } else comparisonIds = comparisonIds.filter((item) => item !== id);
+          renderComparison(buildOptions());
+        }
+        const itinerary = target?.closest("[data-itinerary-id]");
+        if (itinerary) {
+          const option = buildOptions().find((item) => item.destination.id === itinerary.dataset.itineraryId);
+          if (option) showItinerary(option);
         }
       });
       document.querySelectorAll(".mood-chip").forEach((chip) => {
