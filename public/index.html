@@ -692,6 +692,31 @@
       .compare-toggle, .itinerary-button { margin-top: 12px; border: 1px solid #9ed5e1; border-radius: 8px; padding: 8px 10px; background: white; color: #07508f; font-size: 12px; font-weight: 900; cursor: pointer; }
       .compare-toggle input { margin-right: 6px; accent-color: #18c4c7; }
       .itinerary-list { margin: 12px 0 0; padding-left: 20px; color: #34516e; line-height: 1.65; }
+      .destination-card { overflow: hidden; border: 1px solid #d8e4ed; border-radius: 16px; background: white; box-shadow: 0 10px 25px rgba(15,55,90,.08); transition: transform .2s ease, box-shadow .2s ease; }
+      .destination-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(15,55,90,.14); }
+      .destination-card > img { width: 100%; height: 160px; object-fit: cover; }
+      .destination-card-content { position: relative; padding: 16px; }
+      .destination-card h3 { margin: 4px 0; font-size: 23px; }
+      .destination-card .compare-toggle { position: absolute; top: 10px; right: 12px; margin: 0; border: 0; padding: 0; }
+      .destination-card .muted { min-height: 20px; margin: 0; }
+      .destination-price { margin-top: 12px; color: #0156a6; font-size: 24px; font-weight: 900; }
+      .destination-meta { margin: 5px 0 12px; color: #52647a; font-size: 13px; }
+      .stay-toggle { width: 100%; border: 0; border-radius: 9px; padding: 10px; background: #0076e8; color: white; font-weight: 900; cursor: pointer; }
+      .stay-toggle:hover { background: #0156a6; }
+      .destination-card .itinerary-button { width: 100%; margin-top: 8px; }
+      .accommodation-panel { grid-column: 1 / -1; margin-top: 4px; padding: 20px; border: 1px solid #bdd9e8; border-radius: 16px; background: white; box-shadow: 0 12px 30px rgba(15,55,90,.1); }
+      .accommodation-panel[hidden] { display: none; }
+      .stay-panel-head { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+      .stay-panel-head h3 { margin-bottom: 4px; font-size: 25px; }
+      .stay-close { width: 34px; height: 34px; border: 1px solid #cbddeb; border-radius: 50%; background: white; color: #07508f; font-size: 23px; cursor: pointer; }
+      .stay-disclaimer { margin: 16px 0 12px; padding: 11px 13px; border: 1px solid #76dce0; border-radius: 9px; background: #eafcfc; color: #24445f; font-size: 13px; }
+      .stay-list { overflow: hidden; border: 1px solid #d8e4ed; border-radius: 11px; }
+      .stay-row { display: grid; grid-template-columns: minmax(210px, 1.5fr) .65fr .8fr auto; gap: 14px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e3ebf1; }
+      .stay-row:last-child { border-bottom: 0; }
+      .stay-row strong, .stay-row small { display: block; }
+      .stay-row small { margin-top: 3px; color: #64748b; font-size: 12px; }
+      .stay-price { color: #0156a6; font-size: 18px; font-weight: 900; }
+      .stay-booking { border-radius: 8px; padding: 10px 12px; background: #0076e8; color: white; font-size: 13px; font-weight: 900; text-align: center; }
       .search-shell { position: relative; z-index: 2; max-width: 1680px; margin: -53px auto 0; padding: 0 32px; }
       .search { max-width: none; padding: 10px 18px; border-radius: 24px; box-shadow: 0 22px 54px rgba(10, 42, 76, .2); }
       .field { min-height: 96px; padding: 10px 16px; border: 0; border-radius: 0; background: transparent; }
@@ -817,6 +842,8 @@
         .ai-prompt button { width: 100%; }
         .list { grid-template-columns: 1fr; }
         .inspiration-grid { grid-template-columns: 1fr; }
+        .stay-row { grid-template-columns: 1fr; gap: 7px; }
+        .stay-booking { width: 100%; }
         .steps { grid-template-columns: 1fr; }
         .trust-strip { padding: 0 18px; line-height: 1.8; }
       }
@@ -1160,8 +1187,9 @@
       let hasSearched = false;
       let travelers = [];
       let activeMood = "Para ti";
-      let visibleDestinationCount = 6;
+      let visibleDestinationCount = 99;
       let comparisonIds = [];
+      let expandedDestinationId = null;
 
       const money = (value) =>
         new Intl.NumberFormat("es-ES", {
@@ -1290,6 +1318,33 @@
         return `${option.destination.name} encaja por ${type}: ${nights()} noches para ${people} ${people === 1 ? "persona" : "personas"} se estiman en ${money(option.total)}, dentro de tu máximo de ${money(budget)}.`;
       }
 
+      function estimatedStays(option) {
+        const defaults = [
+          [`Hotel Centro ${option.destination.name}`, "Funcional", "Solo alojamiento", .86],
+          [`Apartamento ${option.destination.name}`, "Apartamento", "Cocina equipada", 1],
+          [`Boutique ${option.destination.name}`, "Superior", "Ubicación destacada", 1.18],
+          [`Hotel con desayuno ${option.destination.name}`, "Confort", "Desayuno incluido", 1.3],
+        ];
+        const source = option.destination.hotels?.length ? option.destination.hotels : defaults;
+        return source.slice(0, 4).map(([name, category, detail, factor], index) => ({
+          id: `${option.destination.id}-${index}`,
+          name,
+          category,
+          detail,
+          price: Math.round(option.accommodation * factor),
+        }));
+      }
+
+      function renderAccommodationPanel(options) {
+        const panel = document.querySelector("#accommodationPanel");
+        if (!panel) return;
+        const option = options.find((item) => item.destination.id === expandedDestinationId);
+        if (!option) { panel.hidden = true; return; }
+        const stays = estimatedStays(option);
+        panel.hidden = false;
+        panel.innerHTML = `<div class="stay-panel-head"><div><h3>Alojamientos orientativos en ${option.destination.name}</h3><p class="muted">${nights()} noches · ${travelers.length} ${travelers.length === 1 ? "persona" : "personas"} · desde ${document.querySelector("#tripStart").value}</p></div><button class="stay-close" type="button" data-close-stays aria-label="Cerrar alojamientos">×</button></div><p class="stay-disclaimer"><strong>Estimaciones Budgo:</strong> los precios y la disponibilidad final se confirman en Booking.com.</p><div class="stay-list">${stays.map((stay) => `<article class="stay-row"><div><strong>${stay.name}</strong><small>${stay.category} · ${stay.detail}</small></div><div class="stay-nights">${nights()} noches</div><div class="stay-price">${money(stay.price)}<small>precio orientativo</small></div><a class="stay-booking" target="_blank" rel="noopener sponsored" href="${bookingUrl(option.destination)}">Comprobar en Booking.com</a></article>`).join("")}</div>`;
+      }
+
       function renderAiCoach() {
         const coach = document.querySelector("#aiCoach");
         const missing = [];
@@ -1400,7 +1455,7 @@
             if (activeMood === "Para ti" || activeMood === "Pareja" || activeMood === "Familia") return true;
             if (activeMood === "Playa") return destination.type === "Costa";
             if (activeMood === "Ciudad") return destination.type === "Ciudad";
-            return destination.id === "tenerife";
+            return ["tenerife", "granada", "oviedo", "mallorca", "bilbao"].includes(destination.id);
           })
           .map((destination) => {
             const nightly = Math.round(destination.baseNight * 0.86);
@@ -1505,46 +1560,23 @@
           return;
         }
 
+        document.querySelector("#resultsCopy").textContent = `${options.length} destinos dentro de tu presupuesto · ${nights()} noches · ${travelers.length} ${travelers.length === 1 ? "persona" : "personas"} · desde ${document.querySelector("#tripStart").value}`;
         results.innerHTML = displayedOptions
-          .map((option, index) => {
-            const percent = Math.min(100, Math.round((option.total / budget) * 100));
-            return `
-              <article class="card">
-                <img src="${option.destination.image}" alt="${option.destination.name}, ${option.destination.country}">
-                <div class="card-body">
-                  <div class="card-top">
-                    <div>
-                      <div class="rank">#${index + 1} - Destino recomendado - Presupuesto Budgo</div>
-                      <h3>${option.destination.name}, ${option.destination.country}</h3>
-                      <p class="muted">${option.destination.climate}</p>
-                      <p class="ai-reason"><strong>Por qué encaja:</strong> ${recommendationReason(option, budget)}</p>
-                    </div>
-                    <div>
-                      <div class="price">${money(option.total)}</div>
-                      <div class="muted">${money(option.perPerson)} por persona</div>
-                    </div>
-                  </div>
-                  <div class="hotel">
-                    <strong>Presupuesto orientativo de alojamiento</strong>
-                    <p class="muted" style="margin:6px 0 0;">No representa un hotel concreto ni una tarifa de Booking. Comprueba el precio final en Booking.com.</p>
-                    <div class="bar"><div style="width:${percent}%"></div></div>
-                  </div>
-                  <div class="breakdown">
-                    <div><small>Vuelos</small><strong>${money(option.flights)}</strong></div>
-                    <div><small>Alojamiento</small><strong>${money(option.accommodation)}</strong></div>
-                    <div><small>Coche</small><strong>${money(option.car)}</strong></div>
-                  </div>
-                  <div class="card-foot">
-                    <span class="muted">${nights()} noches desde ${document.querySelector("#tripStart").value} para ${travelers.length} personas</span>
-                    <a class="booking" href="${bookingUrl(option.destination)}" target="_blank" rel="noopener sponsored">Ver alojamientos en Booking.com</a>
-                  </div>
-                  <label class="compare-toggle"><input class="compare-option" type="checkbox" data-destination-id="${option.destination.id}" ${comparisonIds.includes(option.destination.id) ? "checked" : ""}> Comparar este destino</label>
-                  <button class="itinerary-button" type="button" data-itinerary-id="${option.destination.id}">Ver idea de itinerario</button>
-                </div>
-              </article>
-            `;
-          })
-          .join("") + (options.length > displayedOptions.length ? `<button id="showMoreDestinations" class="show-more" type="button">Ver más destinos (${options.length - displayedOptions.length})</button>` : "") + `<section id="aiComparison" class="compare-panel" hidden></section><section id="aiItinerary" class="itinerary-panel" hidden></section>`;
+          .map((option) => `
+            <article class="destination-card">
+              <img src="${option.destination.image}" alt="${option.destination.name}, ${option.destination.country}">
+              <div class="destination-card-content">
+                <label class="compare-toggle"><input class="compare-option" type="checkbox" data-destination-id="${option.destination.id}" ${comparisonIds.includes(option.destination.id) ? "checked" : ""}> Comparar</label>
+                <h3>${option.destination.name}, ${option.destination.country}</h3>
+                <p class="muted">${option.destination.climate}</p>
+                <div class="destination-price">Desde ${money(option.total)}</div>
+                <p class="destination-meta">${estimatedStays(option).length} alojamientos orientativos · ${money(option.perPerson)} por persona</p>
+                <button class="stay-toggle" type="button" data-stays-id="${option.destination.id}">${expandedDestinationId === option.destination.id ? "Ocultar alojamientos" : `Ver ${estimatedStays(option).length} alojamientos orientativos`}</button>
+                <button class="itinerary-button" type="button" data-itinerary-id="${option.destination.id}">Ver idea de itinerario</button>
+              </div>
+            </article>`)
+          .join("") + `<section id="accommodationPanel" class="accommodation-panel" hidden></section><section id="aiComparison" class="compare-panel" hidden></section><section id="aiItinerary" class="itinerary-panel" hidden></section>`;
+        renderAccommodationPanel(options);
         renderComparison(options);
       }
 
@@ -1658,6 +1690,16 @@
           visibleDestinationCount += 6;
           renderResults();
         }
+        const stays = target?.closest("[data-stays-id]");
+        if (stays) {
+          expandedDestinationId = expandedDestinationId === stays.dataset.staysId ? null : stays.dataset.staysId;
+          renderResults();
+          if (expandedDestinationId) document.querySelector("#accommodationPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        if (target?.closest("[data-close-stays]")) {
+          expandedDestinationId = null;
+          renderResults();
+        }
         const compare = target?.closest(".compare-option");
         if (compare) {
           const id = compare.dataset.destinationId;
@@ -1690,7 +1732,7 @@
         }
         error.hidden = true;
         hasSearched = true;
-        visibleDestinationCount = 6;
+        visibleDestinationCount = 99;
         saveSearch();
         render();
       });
