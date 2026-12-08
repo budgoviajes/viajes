@@ -821,6 +821,60 @@
       .card-foot { margin-top: 14px; }
       .card-foot .booking { width: 100%; text-align: center; }
       .booking-tools { border-radius: 16px; box-shadow: 0 12px 30px rgba(15, 55, 90, .06); }
+      /* Buscador futurista: conserva todos los campos y mejora su lectura sobre la imagen. */
+      .search-shell { max-width: 1780px; margin-top: -58px; padding: 0 36px; }
+      .search {
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid rgba(111, 235, 255, .78);
+        border-radius: 30px;
+        background: linear-gradient(110deg, rgba(3, 22, 71, .92), rgba(5, 74, 150, .78));
+        box-shadow: 0 25px 62px rgba(0, 22, 75, .34), inset 0 1px 0 rgba(255,255,255,.24);
+        backdrop-filter: blur(18px);
+      }
+      .search > .field,
+      .search > .field:nth-child(n + 2) {
+        min-height: 108px;
+        border: 1px solid rgba(151, 237, 255, .26);
+        border-radius: 20px;
+        background: rgba(255,255,255,.08);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+      }
+      .search > .field:hover { background: rgba(255,255,255,.14); border-color: rgba(126,236,255,.62); }
+      .search .field > span { color: rgba(225,247,255,.74); }
+      .search .field select,
+      .search .budget-control,
+      .search .occupancy-trigger,
+      .search .field:nth-child(3) .date-control input[type="text"] {
+        border-color: rgba(154,235,255,.42);
+        background: rgba(0, 18, 70, .48);
+        color: #fff;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+      }
+      .search .field select option { color: #10213b; background: white; }
+      .search .budget-control input,
+      .search #occupancy,
+      .search .field:nth-child(3) .date-control input[type="text"] { color: #fff; }
+      .search .field:first-child::before { border-color: #7deee8; }
+      .search .field:first-child::after { background: #7deee8; }
+      .search .budget-control::after,
+      .search .occupancy-trigger small { color: #8cf5ee; }
+      .search .budget-control .currency-symbol,
+      .search .night-count { color: #8cf5ee; }
+      .search .occupancy-trigger::before { filter: brightness(0) saturate(100%) invert(84%) sepia(41%) saturate(438%) hue-rotate(124deg) brightness(104%) contrast(91%); }
+      .search .field:nth-child(3) .date-control + .date-control::before { color: #a5f3fc; }
+      .search .field:nth-child(3) .night-count { background: linear-gradient(90deg, #45e2dc, #78e9d0); color: #05345b; }
+      .search .date-shortcut { border-color: rgba(127,232,247,.65); background: rgba(1, 30, 85, .55); color: #e8fdff; }
+      .search .date-shortcut:hover { background: rgba(32, 206, 211, .24); color: white; }
+      .search .date-shortcut.is-active { background: linear-gradient(90deg, #37dfe0, #87eed3); color: #04345a; border-color: transparent; }
+      .search > button[type="submit"] {
+        min-height: 76px;
+        border: 1px solid rgba(167,247,255,.64);
+        border-radius: 21px;
+        background: linear-gradient(135deg, #14cddd, #0879ed 74%);
+        box-shadow: 0 12px 28px rgba(3, 106, 225, .42), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .search > button[type="submit"]:hover { transform: translateY(-1px); filter: brightness(1.08); }
       @media (max-width: 1080px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       @media (max-width: 980px) {
         .hero { min-height: auto; padding: 0 22px 90px; }
@@ -830,6 +884,10 @@
         .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       @media (max-width: 640px) {
+        .search-shell { padding: 0 14px; }
+        .search { border-radius: 24px; }
+        .search > .field,
+        .search > .field:nth-child(n + 2) { min-height: auto; }
         .hero { padding: 0 16px 82px; }
         .topbar { min-height: 94px; }
         .brand-card { width: 230px; height: 86px; }
@@ -974,25 +1032,6 @@
           </div>
           <div class="estimate-note"><strong>Estimaciones Budgo:</strong> confirma siempre el precio final y la disponibilidad en Booking.com.</div>
           <div id="results" class="list"></div>
-          <section class="booking-tools" id="ofertas" aria-label="Herramientas oficiales de Booking.com">
-            <h3>Comprueba la disponibilidad real en Booking.com</h3>
-            <p class="muted">Usa las herramientas oficiales de Booking para comprobar alojamientos, fechas, viajeros, condiciones y precio final.</p>
-            <div class="booking-actions">
-              <a id="bookingTextOffer" class="booking-text-link booking" target="_blank" rel="noopener sponsored">Ver ofertas de alojamiento</a>
-              <button id="openBookingWidget" class="booking-widget-button" type="button" aria-expanded="false">Abrir buscador oficial de Booking</button>
-            </div>
-            <a id="bookingCampaign" class="campaign-banner booking" target="_blank" rel="noopener sponsored">
-              <small>Enlace promocional a Booking.com</small>
-              <strong>Explora alojamientos y ofertas para tu próxima escapada</strong>
-            </a>
-            <p class="muted" style="margin:12px 0 0; font-size:13px;">Este espacio se puede sustituir por cualquier banner oficial que generes en el Centro de contenido de Booking/CJ.</p>
-            <div id="bookingWidgetPanel" class="booking-widget-panel" hidden>
-              <strong>Buscador oficial de Booking.com</strong>
-              <p class="muted">La búsqueda y los resultados se gestionan directamente por Booking.com.</p>
-              <div id="bookingAffiliateWidget_806778a0-a45e-4749-8284-7cfde492c8e0"></div>
-              <img src="https://www.awltovhc.com/image-101926096-17323139" width="1" height="1" alt="" />
-            </div>
-          </section>
         </section>
       </section>
 
@@ -1759,43 +1798,6 @@
 
       ["budget", "startDate", "endDate", "tripStart", "flights", "carRental"].forEach((id) => {
         document.querySelector("#" + id).addEventListener("change", render);
-      });
-
-      let bookingWidgetStarted = false;
-      function startOfficialBookingWidget() {
-        if (bookingWidgetStarted) return;
-        bookingWidgetStarted = true;
-        const script = document.createElement("script");
-        script.src = "https://www.booking.com/affiliate/prelanding_sdk";
-        script.async = true;
-        script.onload = () => {
-          if (!window.Booking || !window.Booking.AffiliateWidget) return;
-          new window.Booking.AffiliateWidget({
-            iframeSettings: {
-              selector: "bookingAffiliateWidget_806778a0-a45e-4749-8284-7cfde492c8e0",
-              responsive: true,
-            },
-            widgetSettings: {
-              destinationurloverride: "https://www.jdoqocy.com/click-101926096-17323139?sid=budgo_widget",
-            },
-          });
-        };
-        document.head.appendChild(script);
-      }
-
-      document.querySelector("#bookingTextOffer").href = trackedBookingUrl(
-        "https://www.booking.com/index.es.html",
-        "budgo_enlace_ofertas",
-      );
-      document.querySelector("#bookingCampaign").href = trackedBookingUrl(
-        "https://www.booking.com/index.es.html",
-        "budgo_banner_ofertas",
-      );
-      document.querySelector("#openBookingWidget").addEventListener("click", () => {
-        const panel = document.querySelector("#bookingWidgetPanel");
-        panel.hidden = !panel.hidden;
-        document.querySelector("#openBookingWidget").setAttribute("aria-expanded", String(!panel.hidden));
-        if (!panel.hidden) startOfficialBookingWidget();
       });
 
       initDates();
