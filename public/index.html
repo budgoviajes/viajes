@@ -875,6 +875,23 @@
         box-shadow: 0 12px 28px rgba(3, 106, 225, .42), inset 0 1px 0 rgba(255,255,255,.35);
       }
       .search > button[type="submit"]:hover { transform: translateY(-1px); filter: brightness(1.08); }
+      /* Fechas: llegada y salida inequívocas, duración visible y modo flexible opcional. */
+      .search .field:nth-child(3) { justify-content: flex-start; padding-top: 13px; }
+      .search .field:nth-child(3) > span { margin-bottom: 3px; }
+      .search .field:nth-child(3) .dates { grid-template-columns: minmax(128px, 1fr) minmax(128px, 1fr); gap: 26px; margin-top: 0; }
+      .search .field:nth-child(3) .date-control { height: 52px; }
+      .search .field:nth-child(3) .date-control + .date-control::before { top: 56%; }
+      .search .field:nth-child(3) .date-control::after { top: 29px; }
+      .search .field:nth-child(3) .date-control input[type="text"] { height: 52px; padding: 20px 8px 4px 35px; }
+      .search .date-label { position: absolute; z-index: 2; top: 6px; left: 35px; color: rgba(220,246,255,.72) !important; font-size: 9px !important; letter-spacing: .05em; pointer-events: none; }
+      .search .field:nth-child(3) .night-count { position: static; display: inline-flex; align-items: center; min-height: 29px; padding: 6px 11px; }
+      .search .field:nth-child(3) .date-duration { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; }
+      .search .field:nth-child(3) .date-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; }
+      .search .field:nth-child(3) .date-shortcut { padding: 6px 10px; }
+      .flexible-dates { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 6px 9px; border: 1px solid rgba(127,232,247,.5); border-radius: 999px; background: rgba(3, 34, 91, .42); color: #e8fdff; font-size: 11px; font-weight: 800; cursor: pointer; }
+      .flexible-dates b { color: #8cf5ee; }
+      .flexible-dates.is-active { border-color: transparent; background: linear-gradient(90deg, #37dfe0, #87eed3); color: #04345a; }
+      .flexible-dates.is-active b { color: #04345a; }
       @media (max-width: 1080px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       @media (max-width: 980px) {
         .hero { min-height: auto; padding: 0 22px 90px; }
@@ -888,6 +905,10 @@
         .search { border-radius: 24px; }
         .search > .field,
         .search > .field:nth-child(n + 2) { min-height: auto; }
+        .search .field:nth-child(3) .dates { grid-template-columns: 1fr; gap: 8px; }
+        .search .field:nth-child(3) .date-control + .date-control::before { display: none; }
+        .search .field:nth-child(3) .date-duration { align-items: flex-start; }
+        .flexible-dates { margin-left: 0; }
         .hero { padding: 0 16px 82px; }
         .topbar { min-height: 94px; }
         .brand-card { width: 230px; height: 86px; }
@@ -963,10 +984,12 @@
             <span>Fechas del viaje</span>
             <div class="dates">
               <div class="date-control">
+                <span class="date-label">Llegada</span>
                 <input id="startDate" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" aria-label="Fecha de inicio, formato día mes año" />
                 <input id="startDatePicker" type="date" aria-label="Abrir calendario de fecha de inicio" />
               </div>
               <div class="date-control">
+                <span class="date-label">Salida</span>
                 <input id="endDate" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" aria-label="Fecha de vuelta, formato día mes año" />
                 <input id="endDatePicker" type="date" aria-label="Abrir calendario de fecha de vuelta" />
               </div>
@@ -974,11 +997,14 @@
             <div class="date-duration">
               <strong id="nightCount" class="night-count" aria-live="polite">1 noche</strong>
               <div class="date-shortcuts" aria-label="Duración rápida">
+                <button class="date-shortcut" type="button" data-nights="1">1 noche</button>
                 <button class="date-shortcut" type="button" data-nights="2">2 noches</button>
                 <button class="date-shortcut" type="button" data-nights="3">3 noches</button>
                 <button class="date-shortcut" type="button" data-nights="4">4 noches</button>
+                <button class="date-shortcut weekend-shortcut" type="button" data-nights="2" data-weekend="true">Fin de semana</button>
                 <button class="date-shortcut" type="button" data-nights="7">7 noches</button>
               </div>
+              <button id="flexibleDates" class="flexible-dates" type="button" aria-pressed="false">✦ Fechas flexibles <b>± 3 días</b></button>
             </div>
           </label>
           <div class="field occupancy-field">
@@ -1229,6 +1255,7 @@
       let visibleDestinationCount = 99;
       let comparisonIds = [];
       let expandedDestinationId = null;
+      let flexibleDates = false;
 
       const money = (value) =>
         new Intl.NumberFormat("es-ES", {
@@ -1295,7 +1322,12 @@
         }
         const duration = nights();
         document.querySelector("#nightCount").textContent = duration > 0 ? duration + (duration === 1 ? " noche" : " noches") : "Elige las fechas";
-        document.querySelectorAll(".date-shortcut").forEach((button) => button.classList.toggle("is-active", Number(button.dataset.nights) === duration));
+        document.querySelectorAll(".date-shortcut").forEach((button) => {
+          button.classList.toggle("is-active", !button.dataset.weekend && Number(button.dataset.nights) === duration);
+        });
+        const flexibleButton = document.querySelector("#flexibleDates");
+        flexibleButton.classList.toggle("is-active", flexibleDates);
+        flexibleButton.setAttribute("aria-pressed", String(flexibleDates));
       }
 
       function setStayLength(length) {
@@ -1793,7 +1825,27 @@
       });
 
       document.querySelectorAll(".date-shortcut").forEach((button) => {
-        button.addEventListener("click", () => setStayLength(Number(button.dataset.nights)));
+        button.addEventListener("click", () => {
+          if (button.dataset.weekend) {
+            const start = new Date();
+            const day = start.getDay();
+            const daysUntilFriday = (5 - day + 7) % 7 || 7;
+            start.setDate(start.getDate() + daysUntilFriday);
+            const end = new Date(start);
+            end.setDate(end.getDate() + 2);
+            setDateRange(start, end);
+            document.querySelectorAll(".date-shortcut").forEach((item) => item.classList.toggle("is-active", item === button));
+            render();
+            return;
+          }
+          setStayLength(Number(button.dataset.nights));
+        });
+      });
+
+      document.querySelector("#flexibleDates").addEventListener("click", () => {
+        flexibleDates = !flexibleDates;
+        updateDateDuration();
+        render();
       });
 
       ["budget", "startDate", "endDate", "tripStart", "flights", "carRental"].forEach((id) => {
