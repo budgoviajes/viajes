@@ -892,6 +892,39 @@
       .flexible-dates b { color: #8cf5ee; }
       .flexible-dates.is-active { border-color: transparent; background: linear-gradient(90deg, #37dfe0, #87eed3); color: #04345a; }
       .flexible-dates.is-active b { color: #04345a; }
+      /* Selector ampliado: el diseño de la referencia necesita espacio, no una celda comprimida. */
+      .date-compact-field { position: relative; }
+      .date-compact-field .date-experience-open { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 6px; padding: 7px 10px; border: 1px solid rgba(154,235,255,.42); border-radius: 12px; background: rgba(0,18,70,.48); color: white; text-align: left; cursor: pointer; }
+      .date-experience-open span { display: grid; min-width: 0; gap: 2px; flex: 1; color: white !important; }
+      .date-experience-open small { color: rgba(220,246,255,.7); font-size: 9px; letter-spacing: .04em; text-transform: uppercase; }
+      .date-experience-open strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+      .date-experience-open > b { color: #8cf5ee; font-size: 18px; }
+      .date-experience-open .night-count { flex: 0 0 auto; padding: 6px 9px; border-radius: 999px; background: linear-gradient(90deg,#45e2dc,#78e9d0); color: #05345b; font-size: 11px; font-style: normal; }
+      .date-hidden-input { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0; pointer-events: none; }
+      .date-experience { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 26px; background: rgba(1,11,46,.72); backdrop-filter: blur(14px); }
+      .date-experience[hidden] { display: none; }
+      .date-experience-panel { position: relative; width: min(1120px, 100%); padding: 44px 50px 34px; border: 1px solid rgba(93,244,255,.82); border-radius: 34px; background: radial-gradient(circle at 92% 0%, rgba(4,177,223,.36), transparent 35%), linear-gradient(135deg,#051b53,#052d78 62%,#073a83); color: white; box-shadow: 0 25px 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.19); }
+      .date-experience-panel h2 { margin: 0 0 34px; font-size: clamp(28px,4vw,47px); letter-spacing: .02em; text-transform: uppercase; }
+      .date-experience-close { position: absolute; top: 18px; right: 22px; width: 38px; height: 38px; border: 1px solid rgba(145,240,255,.65); border-radius: 50%; background: transparent; color: white; font-size: 27px; line-height: 1; cursor: pointer; }
+      .experience-date-row { display: flex; align-items: center; gap: 20px; }
+      .experience-date-card { display: flex; flex: 1; align-items: center; gap: 18px; min-width: 0; padding: 19px 23px; border: 1px solid rgba(148,228,255,.8); border-radius: 22px; background: rgba(0,9,47,.48); color: white; text-align: left; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+      .experience-date-card > span { color: #b9faff; font-size: 32px; }
+      .experience-date-card div { display: grid; gap: 4px; }
+      .experience-date-card small { color: rgba(234,251,255,.76); font-size: 13px; text-transform: uppercase; }
+      .experience-date-card strong { font-size: clamp(21px,3vw,32px); white-space: nowrap; }
+      .experience-arrow { color: white; font-size: 34px; }
+      .experience-night-count { flex: 0 0 auto; padding: 23px 28px; border-radius: 999px; background: linear-gradient(135deg,#42f2e8,#13cfc7); color: #052e5f; font-size: clamp(21px,3vw,32px); }
+      .experience-bottom { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-top: 36px; }
+      .experience-bottom h3 { margin: 0 0 16px; font-size: 26px; }
+      .experience-shortcuts { display: flex; flex-wrap: wrap; gap: 10px; }
+      .experience-shortcuts .date-shortcut { padding: 11px 17px; border: 1px solid rgba(162,235,255,.74); border-radius: 999px; background: rgba(1,17,60,.48); color: white; font-size: 15px; }
+      .experience-shortcuts .date-shortcut.is-active { border-color: transparent; background: linear-gradient(90deg,#38e4df,#80edce); color: #05345b; }
+      .experience-flexible { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; min-width: 190px; padding: 12px 16px; border: 0; border-left: 1px solid rgba(169,233,255,.56); background: transparent; color: white; text-align: left; cursor: pointer; }
+      .experience-flexible > span { grid-row: span 2; align-self: center; color: #5cf5ea; font-size: 28px; }
+      .experience-flexible b { font-size: 18px; }
+      .experience-flexible small { color: #d3fbff; font-size: 15px; }
+      .experience-flexible.is-active { border-radius: 16px; background: rgba(86,240,230,.16); }
+      .experience-apply { display: block; margin: 28px 0 0 auto; padding: 12px 19px; border: 0; border-radius: 12px; background: linear-gradient(135deg,#24e0dc,#0879ed); color: white; font-weight: 900; cursor: pointer; }
       @media (max-width: 1080px) {
         .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -919,6 +952,20 @@
         .search .field:nth-child(3) .date-shortcuts { gap: 5px; }
         .search .field:nth-child(3) .date-shortcut { padding: 6px 9px; }
         .flexible-dates { margin-left: 0; }
+        .date-experience { padding: 14px; align-items: end; }
+        .date-experience-panel { max-height: 92vh; overflow: auto; padding: 34px 22px 24px; border-radius: 26px; }
+        .date-experience-panel h2 { margin-bottom: 22px; font-size: 28px; }
+        .experience-date-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+        .experience-date-card { padding: 14px; gap: 10px; }
+        .experience-date-card > span { font-size: 24px; }
+        .experience-date-card strong { font-size: 19px; }
+        .experience-arrow { align-self: center; font-size: 24px; }
+        .experience-night-count { grid-column: span 2; justify-self: start; padding: 11px 16px; font-size: 18px; }
+        .experience-bottom { display: block; margin-top: 24px; }
+        .experience-bottom h3 { font-size: 20px; }
+        .experience-shortcuts { gap: 7px; }
+        .experience-shortcuts .date-shortcut { padding: 9px 11px; font-size: 13px; }
+        .experience-flexible { margin-top: 18px; min-width: 0; padding-left: 0; }
         .hero { padding: 0 16px 82px; }
         .topbar { min-height: 94px; }
         .brand-card { width: 230px; height: 86px; }
@@ -990,32 +1037,16 @@
             <span>Presupuesto</span>
             <div class="budget-control"><input id="budget" type="number" min="0" step="50" value="0" /><b class="currency-symbol">€</b></div>
           </label>
-          <label class="field">
+          <div class="field date-compact-field">
             <span>Fechas del viaje</span>
-            <div class="dates">
-              <div class="date-control">
-                <span class="date-label">Llegada</span>
-                <input id="startDate" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" aria-label="Fecha de inicio, formato día mes año" />
-                <input id="startDatePicker" type="date" aria-label="Abrir calendario de fecha de inicio" />
-              </div>
-              <div class="date-control">
-                <span class="date-label">Salida</span>
-                <input id="endDate" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" aria-label="Fecha de vuelta, formato día mes año" />
-                <input id="endDatePicker" type="date" aria-label="Abrir calendario de fecha de vuelta" />
-              </div>
-            </div>
-            <div class="date-duration">
-              <strong id="nightCount" class="night-count" aria-live="polite">1 noche</strong>
-              <div class="date-shortcuts" aria-label="Duración rápida">
-                <button class="date-shortcut" type="button" data-nights="2">2 noches</button>
-                <button class="date-shortcut" type="button" data-nights="3">3 noches</button>
-                <button class="date-shortcut" type="button" data-nights="4">4 noches</button>
-                <button class="date-shortcut weekend-shortcut" type="button" data-nights="2" data-weekend="true">Fin de semana</button>
-                <button class="date-shortcut" type="button" data-nights="7">7 noches</button>
-              </div>
-              <button id="flexibleDates" class="flexible-dates" type="button" aria-pressed="false">✦ Flexible <b>± 3 días</b></button>
-            </div>
-          </label>
+            <button id="dateExperienceOpen" class="date-experience-open" type="button" aria-haspopup="dialog">
+              <span><small>Llegada</small><strong id="compactStartDate">--</strong></span><b>→</b><span><small>Salida</small><strong id="compactEndDate">--</strong></span><em id="nightCount" class="night-count" aria-live="polite">1 noche</em>
+            </button>
+            <input id="startDate" class="date-hidden-input" type="text" inputmode="numeric" aria-label="Fecha de inicio" />
+            <input id="startDatePicker" class="date-hidden-input" type="date" aria-label="Abrir calendario de fecha de inicio" />
+            <input id="endDate" class="date-hidden-input" type="text" inputmode="numeric" aria-label="Fecha de vuelta" />
+            <input id="endDatePicker" class="date-hidden-input" type="date" aria-label="Abrir calendario de fecha de vuelta" />
+          </div>
           <div class="field occupancy-field">
             <span>Ocupación</span>
             <button id="occupancyToggle" class="occupancy-trigger" type="button" aria-expanded="false">
@@ -1034,6 +1065,25 @@
       <div class="trust-strip" aria-label="Ventajas de Budgo">
         <span>✦ Presupuestos orientativos</span><span>·</span><span>↗ Reserva siempre en el proveedor</span><span>·</span><span>✓ Sin coste adicional para ti</span>
       </div>
+      <section id="dateExperience" class="date-experience" role="dialog" aria-modal="true" aria-labelledby="dateExperienceTitle" hidden>
+        <div class="date-experience-panel">
+          <button class="date-experience-close" type="button" data-close-dates aria-label="Cerrar selector de fechas">×</button>
+          <h2 id="dateExperienceTitle">Fechas del viaje</h2>
+          <div class="experience-date-row">
+            <button class="experience-date-card" type="button" data-date-picker="start"><span>▣</span><div><small>Llegada</small><strong id="experienceStartDate">--</strong></div></button>
+            <b class="experience-arrow">→</b>
+            <button class="experience-date-card" type="button" data-date-picker="end"><span>▣</span><div><small>Salida</small><strong id="experienceEndDate">--</strong></div></button>
+            <strong id="experienceNightCount" class="experience-night-count">1 noche</strong>
+          </div>
+          <div class="experience-bottom">
+            <div><h3>Duración rápida</h3><div class="experience-shortcuts" aria-label="Duración rápida">
+              <button class="date-shortcut" type="button" data-nights="1">1 noche</button><button class="date-shortcut" type="button" data-nights="2">2 noches</button><button class="date-shortcut" type="button" data-nights="3">3 noches</button><button class="date-shortcut" type="button" data-nights="4">4 noches</button><button class="date-shortcut weekend-shortcut" type="button" data-nights="2" data-weekend="true">Fin de semana</button><button class="date-shortcut" type="button" data-nights="7">7 noches</button>
+            </div></div>
+            <button id="flexibleDates" class="experience-flexible" type="button" aria-pressed="false"><span>✦</span><b>Fechas flexibles</b><small>± 3 días</small></button>
+          </div>
+          <button class="experience-apply" type="button" data-close-dates>Aplicar fechas</button>
+        </div>
+      </section>
 
       <section class="layout no-travelers" id="travelLayout">
         <aside id="travelerPanel" class="panel" hidden>
@@ -1291,6 +1341,14 @@
           String(date.getMonth() + 1).padStart(2, "0") + "/" + date.getFullYear();
       }
 
+      function friendlyDate(value) {
+        const iso = isoDate(value);
+        if (!iso) return "Elige fecha";
+        return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric" })
+          .format(new Date(iso + "T00:00:00"))
+          .replace(".", "");
+      }
+
       function isoDate(value) {
         const match = value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
         if (!match) return null;
@@ -1330,7 +1388,13 @@
           document.querySelector("#endDatePicker").value = localIsoDate(nextDay);
         }
         const duration = nights();
-        document.querySelector("#nightCount").textContent = duration > 0 ? duration + (duration === 1 ? " noche" : " noches") : "Elige las fechas";
+        const durationText = duration > 0 ? duration + (duration === 1 ? " noche" : " noches") : "Elige las fechas";
+        document.querySelector("#nightCount").textContent = durationText;
+        document.querySelector("#experienceNightCount").textContent = durationText;
+        document.querySelector("#compactStartDate").textContent = friendlyDate(document.querySelector("#startDate").value);
+        document.querySelector("#compactEndDate").textContent = friendlyDate(document.querySelector("#endDate").value);
+        document.querySelector("#experienceStartDate").textContent = friendlyDate(document.querySelector("#startDate").value);
+        document.querySelector("#experienceEndDate").textContent = friendlyDate(document.querySelector("#endDate").value);
         document.querySelectorAll(".date-shortcut").forEach((button) => {
           button.classList.toggle("is-active", !button.dataset.weekend && Number(button.dataset.nights) === duration);
         });
@@ -1856,6 +1920,24 @@
         updateDateDuration();
         render();
       });
+
+      const dateExperience = document.querySelector("#dateExperience");
+      document.querySelector("#dateExperienceOpen").addEventListener("click", () => {
+        updateDateDuration();
+        dateExperience.hidden = false;
+      });
+      document.querySelectorAll("[data-close-dates]").forEach((button) => button.addEventListener("click", () => {
+        dateExperience.hidden = true;
+        document.querySelector("#dateExperienceOpen").focus();
+      }));
+      dateExperience.addEventListener("click", (event) => {
+        if (event.target === dateExperience) dateExperience.hidden = true;
+      });
+      document.querySelectorAll("[data-date-picker]").forEach((button) => button.addEventListener("click", () => {
+        const picker = document.querySelector(button.dataset.datePicker === "start" ? "#startDatePicker" : "#endDatePicker");
+        if (typeof picker.showPicker === "function") picker.showPicker();
+        else picker.focus();
+      }));
 
       ["budget", "startDate", "endDate", "tripStart", "flights", "carRental"].forEach((id) => {
         document.querySelector("#" + id).addEventListener("change", render);
