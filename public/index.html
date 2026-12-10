@@ -888,11 +888,16 @@
       .search .field:nth-child(3) .date-duration { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; }
       .search .field:nth-child(3) .date-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; }
       .search .field:nth-child(3) .date-shortcut { padding: 6px 10px; }
-      .flexible-dates { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 6px 9px; border: 1px solid rgba(127,232,247,.5); border-radius: 999px; background: rgba(3, 34, 91, .42); color: #e8fdff; font-size: 11px; font-weight: 800; cursor: pointer; }
+      .flexible-dates { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 6px 8px; border: 1px solid rgba(127,232,247,.5); border-radius: 999px; background: rgba(3, 34, 91, .42); color: #e8fdff; font-size: 10px; font-weight: 800; cursor: pointer; }
       .flexible-dates b { color: #8cf5ee; }
       .flexible-dates.is-active { border-color: transparent; background: linear-gradient(90deg, #37dfe0, #87eed3); color: #04345a; }
       .flexible-dates.is-active b { color: #04345a; }
-      @media (max-width: 1080px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 1080px) {
+        .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .search .field:nth-child(3),
+        .search > button[type="submit"] { grid-column: span 2; }
+      }
       @media (max-width: 980px) {
         .hero { min-height: auto; padding: 0 22px 90px; }
         .main-nav { display: none; }
@@ -902,12 +907,17 @@
       }
       @media (max-width: 640px) {
         .search-shell { padding: 0 14px; }
-        .search { border-radius: 24px; }
+        .search { grid-template-columns: 1fr; padding: 10px; border-radius: 22px; }
         .search > .field,
         .search > .field:nth-child(n + 2) { min-height: auto; }
+        .search .field:nth-child(3),
+        .search > button[type="submit"] { grid-column: auto; }
+        .search > button[type="submit"] { min-height: 58px; margin: 0; }
         .search .field:nth-child(3) .dates { grid-template-columns: 1fr; gap: 8px; }
         .search .field:nth-child(3) .date-control + .date-control::before { display: none; }
         .search .field:nth-child(3) .date-duration { align-items: flex-start; }
+        .search .field:nth-child(3) .date-shortcuts { gap: 5px; }
+        .search .field:nth-child(3) .date-shortcut { padding: 6px 9px; }
         .flexible-dates { margin-left: 0; }
         .hero { padding: 0 16px 82px; }
         .topbar { min-height: 94px; }
@@ -997,14 +1007,13 @@
             <div class="date-duration">
               <strong id="nightCount" class="night-count" aria-live="polite">1 noche</strong>
               <div class="date-shortcuts" aria-label="Duración rápida">
-                <button class="date-shortcut" type="button" data-nights="1">1 noche</button>
                 <button class="date-shortcut" type="button" data-nights="2">2 noches</button>
                 <button class="date-shortcut" type="button" data-nights="3">3 noches</button>
                 <button class="date-shortcut" type="button" data-nights="4">4 noches</button>
                 <button class="date-shortcut weekend-shortcut" type="button" data-nights="2" data-weekend="true">Fin de semana</button>
                 <button class="date-shortcut" type="button" data-nights="7">7 noches</button>
               </div>
-              <button id="flexibleDates" class="flexible-dates" type="button" aria-pressed="false">✦ Fechas flexibles <b>± 3 días</b></button>
+              <button id="flexibleDates" class="flexible-dates" type="button" aria-pressed="false">✦ Flexible <b>± 3 días</b></button>
             </div>
           </label>
           <div class="field occupancy-field">
