@@ -945,6 +945,27 @@
       .inline-flexible { margin-left: auto; padding: 7px 10px; border: 0; border-radius: 12px; background: linear-gradient(135deg,#1ae0de,#087bed); color: white; font-size: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 16px rgba(0,122,239,.34); }
       .inline-flexible b { color: #ccffff; }
       .inline-flexible.is-active { outline: 2px solid rgba(162,251,247,.7); }
+      /* Calendario propio: se abre sobre el buscador, con dos meses y el rango seleccionado. */
+      .date-calendar { position: fixed; z-index: 80; width: min(690px, calc(100vw - 28px)); padding: 20px; border: 1px solid rgba(111,235,255,.86); border-radius: 22px; background: radial-gradient(circle at 100% 0%, rgba(12,180,221,.28), transparent 35%), linear-gradient(135deg,#061b53,#063a82); color: white; box-shadow: 0 24px 70px rgba(0,19,68,.5), inset 0 1px 0 rgba(255,255,255,.17); }
+      .date-calendar[hidden] { display: none; }
+      .calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+      .calendar-head strong, .calendar-head small { display: block; }
+      .calendar-head strong { font-size: 18px; }
+      .calendar-head small { margin-top: 3px; color: rgba(224,248,255,.75); font-size: 12px; }
+      .calendar-controls { display: flex; gap: 7px; }
+      .calendar-controls button { width: 33px; height: 33px; border: 1px solid rgba(164,239,255,.58); border-radius: 9px; background: rgba(0,15,66,.45); color: white; font-size: 22px; line-height: 1; cursor: pointer; }
+      .calendar-controls button:hover { background: rgba(37,219,221,.25); }
+      .calendar-months { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; }
+      .calendar-month { min-width: 0; }
+      .calendar-month h3 { margin: 0 0 11px; font-size: 15px; text-align: center; text-transform: capitalize; }
+      .calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+      .calendar-weekdays { margin-bottom: 5px; color: rgba(204,244,255,.65); font-size: 10px; font-weight: 900; text-align: center; }
+      .calendar-day { height: 33px; border: 0; border-radius: 9px; background: transparent; color: white; font-size: 12px; font-weight: 800; cursor: pointer; }
+      .calendar-day:hover { background: rgba(79,231,226,.25); }
+      .calendar-day.is-muted { color: rgba(188,225,255,.3); pointer-events: none; }
+      .calendar-day.is-today { outline: 1px solid rgba(129,244,237,.78); }
+      .calendar-day.is-range { border-radius: 3px; background: rgba(75,229,224,.31); }
+      .calendar-day.is-selected { border-radius: 9px; background: linear-gradient(135deg,#40e9e1,#127df0); color: #032959; box-shadow: 0 3px 10px rgba(18,220,232,.32); }
       /* Pantallas grandes: todos los controles de fechas forman una única línea continua. */
       @media (min-width: 1600px) {
         .search { grid-template-columns: minmax(180px, .8fr) minmax(145px, .62fr) minmax(820px, 3.6fr) minmax(190px, .88fr) 165px; }
@@ -1008,6 +1029,9 @@
         .inline-calendar { flex-basis: 19px; width: 19px; height: 18px; }
         .inline-date-arrow { font-size: 18px; }
         .inline-flexible { margin-left: 0; }
+        .date-calendar { left: 14px !important; right: 14px; top: auto !important; bottom: 14px; padding: 16px; }
+        .calendar-months { grid-template-columns: 1fr; }
+        .calendar-month:nth-child(2) { display: none; }
         .hero { padding: 0 16px 82px; }
         .topbar { min-height: 94px; }
         .brand-card { width: 230px; height: 86px; }
@@ -1106,6 +1130,13 @@
           <button type="submit">Buscar</button>
         </form>
         <p id="searchError" class="search-error" role="alert" hidden></p>
+        <section id="dateCalendar" class="date-calendar" aria-label="Calendario de viaje" hidden>
+          <div class="calendar-head">
+            <div><strong id="calendarTitle">Elige la llegada</strong><small>Selecciona un rango de fechas</small></div>
+            <div class="calendar-controls"><button type="button" data-calendar-nav="-1" aria-label="Mes anterior">‹</button><button type="button" data-calendar-nav="1" aria-label="Mes siguiente">›</button><button type="button" data-calendar-close aria-label="Cerrar calendario">×</button></div>
+          </div>
+          <div id="calendarMonths" class="calendar-months"></div>
+        </section>
       </section>
       <div class="trust-strip" aria-label="Ventajas de Budgo">
         <span>✦ Presupuestos orientativos</span><span>·</span><span>↗ Reserva siempre en el proveedor</span><span>·</span><span>✓ Sin coste adicional para ti</span>
@@ -1341,6 +1372,8 @@
       let comparisonIds = [];
       let expandedDestinationId = null;
       let flexibleDates = false;
+      let calendarTarget = "start";
+      let calendarView = new Date();
 
       const money = (value) =>
         new Intl.NumberFormat("es-ES", {
@@ -1373,6 +1406,58 @@
         return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric" })
           .format(new Date(iso + "T00:00:00"))
           .replace(".", "");
+      }
+
+      function monthName(date) {
+        return new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric" }).format(date);
+      }
+
+      function renderCalendar() {
+        const calendar = document.querySelector("#dateCalendar");
+        const root = document.querySelector("#calendarMonths");
+        const startValue = isoDate(document.querySelector("#startDate").value);
+        const endValue = isoDate(document.querySelector("#endDate").value);
+        document.querySelector("#calendarTitle").textContent = calendarTarget === "start" ? "Elige la llegada" : "Ahora elige la salida";
+        const weekday = ["L", "M", "X", "J", "V", "S", "D"].map((day) => `<span>${day}</span>`).join("");
+        const today = localIsoDate(new Date());
+        root.innerHTML = [0, 1].map((offset) => {
+          const month = new Date(calendarView.getFullYear(), calendarView.getMonth() + offset, 1);
+          const totalDays = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+          const padding = (month.getDay() + 6) % 7;
+          const blanks = Array.from({ length: padding }, () => `<span class="calendar-day is-muted"></span>`).join("");
+          const days = Array.from({ length: totalDays }, (_, index) => {
+            const date = new Date(month.getFullYear(), month.getMonth(), index + 1);
+            const value = localIsoDate(date);
+            const disabled = value < today || (calendarTarget === "end" && startValue && value <= startValue);
+            const inRange = startValue && endValue && value > startValue && value < endValue;
+            const classes = ["calendar-day", value === today ? "is-today" : "", inRange ? "is-range" : "", value === startValue || value === endValue ? "is-selected" : "", disabled ? "is-muted" : ""].filter(Boolean).join(" ");
+            return `<button class="${classes}" type="button" data-calendar-date="${value}" ${disabled ? "disabled" : ""}>${index + 1}</button>`;
+          }).join("");
+          return `<article class="calendar-month"><h3>${monthName(month)}</h3><div class="calendar-weekdays">${weekday}</div><div class="calendar-grid">${blanks}${days}</div></article>`;
+        }).join("");
+        if (!calendar.hidden) positionCalendar();
+      }
+
+      function positionCalendar() {
+        const calendar = document.querySelector("#dateCalendar");
+        const anchor = document.querySelector(`[data-date-picker="${calendarTarget}"]`);
+        if (!calendar || !anchor || window.innerWidth <= 640) return;
+        const rect = anchor.getBoundingClientRect();
+        const width = calendar.offsetWidth;
+        const height = calendar.offsetHeight;
+        calendar.style.left = Math.max(14, Math.min(window.innerWidth - width - 14, rect.left + rect.width / 2 - width / 2)) + "px";
+        calendar.style.top = Math.max(14, rect.top - height - 14) + "px";
+      }
+
+      function openCalendar(target) {
+        calendarTarget = target;
+        const current = isoDate(document.querySelector(target === "start" ? "#startDate" : "#endDate").value);
+        calendarView = current ? new Date(current + "T00:00:00") : new Date();
+        calendarView = new Date(calendarView.getFullYear(), calendarView.getMonth(), 1);
+        const calendar = document.querySelector("#dateCalendar");
+        calendar.hidden = false;
+        renderCalendar();
+        requestAnimationFrame(positionCalendar);
       }
 
       function isoDate(value) {
@@ -1424,6 +1509,7 @@
         const flexibleButton = document.querySelector("#flexibleDates");
         flexibleButton.classList.toggle("is-active", flexibleDates);
         flexibleButton.setAttribute("aria-pressed", String(flexibleDates));
+        if (!document.querySelector("#dateCalendar").hidden) renderCalendar();
       }
 
       function setStayLength(length) {
@@ -1944,11 +2030,40 @@
         render();
       });
 
-      document.querySelectorAll("[data-date-picker]").forEach((button) => button.addEventListener("click", () => {
-        const picker = document.querySelector(button.dataset.datePicker === "start" ? "#startDatePicker" : "#endDatePicker");
-        if (typeof picker.showPicker === "function") picker.showPicker();
-        else picker.focus();
-      }));
+      document.querySelectorAll("[data-date-picker]").forEach((button) => button.addEventListener("click", () => openCalendar(button.dataset.datePicker)));
+      document.querySelector("#dateCalendar").addEventListener("click", (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (target?.closest("[data-calendar-close]")) { document.querySelector("#dateCalendar").hidden = true; return; }
+        const navigation = target?.closest("[data-calendar-nav]");
+        if (navigation) {
+          calendarView.setMonth(calendarView.getMonth() + Number(navigation.dataset.calendarNav));
+          renderCalendar();
+          return;
+        }
+        const selected = target?.closest("[data-calendar-date]");
+        if (!selected || selected.disabled) return;
+        const picked = new Date(selected.dataset.calendarDate + "T00:00:00");
+        if (calendarTarget === "start") {
+          const currentEnd = isoDate(document.querySelector("#endDate").value);
+          document.querySelector("#startDate").value = displayDate(picked);
+          document.querySelector("#startDatePicker").value = localIsoDate(picked);
+          if (!currentEnd || currentEnd <= localIsoDate(picked)) {
+            const nextDay = new Date(picked); nextDay.setDate(nextDay.getDate() + 1);
+            document.querySelector("#endDate").value = displayDate(nextDay);
+            document.querySelector("#endDatePicker").value = localIsoDate(nextDay);
+          }
+          calendarTarget = "end";
+          updateDateDuration();
+          renderCalendar();
+        } else {
+          document.querySelector("#endDate").value = displayDate(picked);
+          document.querySelector("#endDatePicker").value = localIsoDate(picked);
+          updateDateDuration();
+          document.querySelector("#dateCalendar").hidden = true;
+        }
+        render();
+      });
+      window.addEventListener("resize", positionCalendar);
 
       ["budget", "startDate", "endDate", "tripStart", "flights", "carRental"].forEach((id) => {
         document.querySelector("#" + id).addEventListener("change", render);
