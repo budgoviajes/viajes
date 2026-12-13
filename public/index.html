@@ -925,6 +925,42 @@
       .experience-flexible small { color: #d3fbff; font-size: 15px; }
       .experience-flexible.is-active { border-radius: 16px; background: rgba(86,240,230,.16); }
       .experience-apply { display: block; margin: 28px 0 0 auto; padding: 12px 19px; border: 0; border-radius: 12px; background: linear-gradient(135deg,#24e0dc,#0879ed); color: white; font-weight: 900; cursor: pointer; }
+      /* Tarjetas de fecha integradas: misma jerarquía visual que la referencia, en el propio buscador. */
+      .date-inline-field { justify-content: flex-start !important; padding: 13px 14px !important; }
+      .date-inline-field > span { margin-bottom: 7px !important; }
+      .inline-date-row { display: flex; align-items: center; gap: 10px; }
+      .inline-date-card { display: flex; flex: 1 1 0; align-items: center; gap: 10px; min-width: 0; padding: 9px 11px; border: 1px solid rgba(151,233,255,.75); border-radius: 14px; background: linear-gradient(135deg,rgba(4,24,75,.96),rgba(12,57,123,.78)); color: white; text-align: left; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); cursor: pointer; }
+      .inline-date-card div { display: grid; min-width: 0; gap: 2px; }
+      .inline-date-card small { color: rgba(228,249,255,.74); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+      .inline-date-card strong { overflow: hidden; font-size: 16px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+      .inline-date-arrow { color: #b9faff; font-size: 24px; }
+      .inline-calendar { position: relative; flex: 0 0 23px; width: 23px; height: 21px; border: 2px solid white; border-radius: 5px; }
+      .inline-calendar::before { content: ""; position: absolute; left: 3px; right: 3px; top: 5px; border-top: 2px solid white; box-shadow: 0 5px 0 -1px rgba(255,255,255,.85); }
+      .inline-calendar::after { content: ""; position: absolute; left: 4px; top: -5px; width: 3px; height: 7px; border-radius: 2px; background: white; box-shadow: 10px 0 0 white; }
+      .inline-date-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 9px; }
+      .date-inline-field .night-count { position: static !important; display: inline-flex; align-items: center; min-height: 28px; padding: 6px 10px; border-radius: 999px; background: linear-gradient(90deg,#45e2dc,#78e9d0); color: #05345b !important; font-size: 11px; }
+      .inline-shortcuts { display: flex; flex-wrap: wrap; gap: 5px; }
+      .inline-shortcuts .date-shortcut { padding: 6px 9px; border: 1px solid rgba(151,233,255,.68); border-radius: 999px; background: rgba(3,31,87,.66); color: #efffff; font-size: 11px; }
+      .inline-shortcuts .date-shortcut.is-active { border-color: transparent; background: linear-gradient(90deg,#38e4df,#80edce); color: #05345b; }
+      .inline-flexible { margin-left: auto; padding: 7px 10px; border: 0; border-radius: 12px; background: linear-gradient(135deg,#1ae0de,#087bed); color: white; font-size: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 16px rgba(0,122,239,.34); }
+      .inline-flexible b { color: #ccffff; }
+      .inline-flexible.is-active { outline: 2px solid rgba(162,251,247,.7); }
+      /* Pantallas grandes: todos los controles de fechas forman una única línea continua. */
+      @media (min-width: 1600px) {
+        .search { grid-template-columns: minmax(180px, .8fr) minmax(145px, .62fr) minmax(820px, 3.6fr) minmax(190px, .88fr) 165px; }
+        .date-inline-field { position: relative; flex-direction: row !important; align-items: center !important; gap: 10px; min-height: 108px !important; padding-top: 24px !important; }
+        .date-inline-field > span { position: absolute; top: 10px; left: 14px; margin: 0 !important; }
+        .inline-date-row { flex: 0 1 316px; gap: 7px; }
+        .inline-date-card { padding: 8px 9px; gap: 8px; }
+        .inline-date-card strong { font-size: 14px; }
+        .inline-calendar { flex-basis: 20px; width: 20px; height: 19px; }
+        .inline-date-arrow { font-size: 18px; }
+        .inline-date-actions { flex: 1 1 auto; flex-wrap: nowrap; margin-top: 0; gap: 5px; }
+        .inline-shortcuts { flex-wrap: nowrap; gap: 4px; }
+        .inline-shortcuts .date-shortcut { padding: 6px 7px; font-size: 10px; white-space: nowrap; }
+        .date-inline-field .night-count { padding: 6px 8px; font-size: 10px; white-space: nowrap; }
+        .inline-flexible { flex: 0 0 auto; margin-left: 0; padding: 7px 8px; font-size: 10px; white-space: nowrap; }
+      }
       @media (max-width: 1080px) {
         .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -966,6 +1002,12 @@
         .experience-shortcuts { gap: 7px; }
         .experience-shortcuts .date-shortcut { padding: 9px 11px; font-size: 13px; }
         .experience-flexible { margin-top: 18px; min-width: 0; padding-left: 0; }
+        .inline-date-row { gap: 7px; }
+        .inline-date-card { padding: 8px; gap: 7px; }
+        .inline-date-card strong { font-size: 13px; }
+        .inline-calendar { flex-basis: 19px; width: 19px; height: 18px; }
+        .inline-date-arrow { font-size: 18px; }
+        .inline-flexible { margin-left: 0; }
         .hero { padding: 0 16px 82px; }
         .topbar { min-height: 94px; }
         .brand-card { width: 230px; height: 86px; }
@@ -1037,11 +1079,14 @@
             <span>Presupuesto</span>
             <div class="budget-control"><input id="budget" type="number" min="0" step="50" value="0" /><b class="currency-symbol">€</b></div>
           </label>
-          <div class="field date-compact-field">
+          <div class="field date-inline-field">
             <span>Fechas del viaje</span>
-            <button id="dateExperienceOpen" class="date-experience-open" type="button" aria-haspopup="dialog">
-              <span><small>Llegada</small><strong id="compactStartDate">--</strong></span><b>→</b><span><small>Salida</small><strong id="compactEndDate">--</strong></span><em id="nightCount" class="night-count" aria-live="polite">1 noche</em>
-            </button>
+            <div class="inline-date-row">
+              <button class="inline-date-card" type="button" data-date-picker="start"><span class="inline-calendar" aria-hidden="true"></span><div><small>Llegada</small><strong id="compactStartDate">--</strong></div></button>
+              <b class="inline-date-arrow">→</b>
+              <button class="inline-date-card" type="button" data-date-picker="end"><span class="inline-calendar" aria-hidden="true"></span><div><small>Salida</small><strong id="compactEndDate">--</strong></div></button>
+            </div>
+            <div class="inline-date-actions"><strong id="nightCount" class="night-count" aria-live="polite">1 noche</strong><div class="inline-shortcuts" aria-label="Duración rápida"><button class="date-shortcut" type="button" data-nights="1">1 noche</button><button class="date-shortcut" type="button" data-nights="2">2 noches</button><button class="date-shortcut" type="button" data-nights="3">3 noches</button><button class="date-shortcut" type="button" data-nights="4">4 noches</button><button class="date-shortcut weekend-shortcut" type="button" data-nights="2" data-weekend="true">Fin de semana</button><button class="date-shortcut" type="button" data-nights="7">7 noches</button></div><button id="flexibleDates" class="inline-flexible" type="button" aria-pressed="false">✦ Flexible <b>± 3 días</b></button></div>
             <input id="startDate" class="date-hidden-input" type="text" inputmode="numeric" aria-label="Fecha de inicio" />
             <input id="startDatePicker" class="date-hidden-input" type="date" aria-label="Abrir calendario de fecha de inicio" />
             <input id="endDate" class="date-hidden-input" type="text" inputmode="numeric" aria-label="Fecha de vuelta" />
@@ -1065,25 +1110,6 @@
       <div class="trust-strip" aria-label="Ventajas de Budgo">
         <span>✦ Presupuestos orientativos</span><span>·</span><span>↗ Reserva siempre en el proveedor</span><span>·</span><span>✓ Sin coste adicional para ti</span>
       </div>
-      <section id="dateExperience" class="date-experience" role="dialog" aria-modal="true" aria-labelledby="dateExperienceTitle" hidden>
-        <div class="date-experience-panel">
-          <button class="date-experience-close" type="button" data-close-dates aria-label="Cerrar selector de fechas">×</button>
-          <h2 id="dateExperienceTitle">Fechas del viaje</h2>
-          <div class="experience-date-row">
-            <button class="experience-date-card" type="button" data-date-picker="start"><span>▣</span><div><small>Llegada</small><strong id="experienceStartDate">--</strong></div></button>
-            <b class="experience-arrow">→</b>
-            <button class="experience-date-card" type="button" data-date-picker="end"><span>▣</span><div><small>Salida</small><strong id="experienceEndDate">--</strong></div></button>
-            <strong id="experienceNightCount" class="experience-night-count">1 noche</strong>
-          </div>
-          <div class="experience-bottom">
-            <div><h3>Duración rápida</h3><div class="experience-shortcuts" aria-label="Duración rápida">
-              <button class="date-shortcut" type="button" data-nights="1">1 noche</button><button class="date-shortcut" type="button" data-nights="2">2 noches</button><button class="date-shortcut" type="button" data-nights="3">3 noches</button><button class="date-shortcut" type="button" data-nights="4">4 noches</button><button class="date-shortcut weekend-shortcut" type="button" data-nights="2" data-weekend="true">Fin de semana</button><button class="date-shortcut" type="button" data-nights="7">7 noches</button>
-            </div></div>
-            <button id="flexibleDates" class="experience-flexible" type="button" aria-pressed="false"><span>✦</span><b>Fechas flexibles</b><small>± 3 días</small></button>
-          </div>
-          <button class="experience-apply" type="button" data-close-dates>Aplicar fechas</button>
-        </div>
-      </section>
 
       <section class="layout no-travelers" id="travelLayout">
         <aside id="travelerPanel" class="panel" hidden>
@@ -1390,11 +1416,8 @@
         const duration = nights();
         const durationText = duration > 0 ? duration + (duration === 1 ? " noche" : " noches") : "Elige las fechas";
         document.querySelector("#nightCount").textContent = durationText;
-        document.querySelector("#experienceNightCount").textContent = durationText;
         document.querySelector("#compactStartDate").textContent = friendlyDate(document.querySelector("#startDate").value);
         document.querySelector("#compactEndDate").textContent = friendlyDate(document.querySelector("#endDate").value);
-        document.querySelector("#experienceStartDate").textContent = friendlyDate(document.querySelector("#startDate").value);
-        document.querySelector("#experienceEndDate").textContent = friendlyDate(document.querySelector("#endDate").value);
         document.querySelectorAll(".date-shortcut").forEach((button) => {
           button.classList.toggle("is-active", !button.dataset.weekend && Number(button.dataset.nights) === duration);
         });
@@ -1921,18 +1944,6 @@
         render();
       });
 
-      const dateExperience = document.querySelector("#dateExperience");
-      document.querySelector("#dateExperienceOpen").addEventListener("click", () => {
-        updateDateDuration();
-        dateExperience.hidden = false;
-      });
-      document.querySelectorAll("[data-close-dates]").forEach((button) => button.addEventListener("click", () => {
-        dateExperience.hidden = true;
-        document.querySelector("#dateExperienceOpen").focus();
-      }));
-      dateExperience.addEventListener("click", (event) => {
-        if (event.target === dateExperience) dateExperience.hidden = true;
-      });
       document.querySelectorAll("[data-date-picker]").forEach((button) => button.addEventListener("click", () => {
         const picker = document.querySelector(button.dataset.datePicker === "start" ? "#startDatePicker" : "#endDatePicker");
         if (typeof picker.showPicker === "function") picker.showPicker();
